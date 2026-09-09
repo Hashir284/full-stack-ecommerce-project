@@ -3,12 +3,12 @@
   "version": "1.0.0",
   "description": "E-commerce admin dashboard backend API",
   "type": "module",
-  "main": "src/server.js",
+  "main": "src/server.mjs",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "node --watch src/server.js",
-    "seed:admin": "node src/scripts/seedAdmin.js",
-    "seed:demo": "node src/scripts/seedDemo.js"
+    "start": "node src/server.mjs",
+    "dev": "node --watch src/server.mjs",
+    "seed:admin": "node src/scripts/seedAdmin.mjs",
+    "seed:demo": "node src/scripts/seedDemo.mjs"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
