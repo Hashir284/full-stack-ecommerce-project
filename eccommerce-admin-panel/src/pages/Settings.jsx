@@ -196,10 +196,10 @@ function SecurityTab() {
 
 function StoreTab() {
   const [store, setStore] = useState({
-    name: "My Store",
-    email: "support@example.com",
-    phone: "",
-    freeShippingThreshold: "",
+    storeName: "",
+    storeEmail: "",
+    primaryPhone: "",
+    secondaryPhone: "",
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -209,7 +209,12 @@ function StoreTab() {
       try {
         const { data } = await api.get("/store/settings");
         if (data?.data) {
-          setStore(data.data);
+          setStore({
+            storeName: data.data.storeName || "",
+            storeEmail: data.data.storeEmail || "",
+            primaryPhone: data.data.primaryPhone || "",
+            secondaryPhone: data.data.secondaryPhone || "",
+          });
         }
       } catch (err) {
         toast.error("Failed to load store settings");
@@ -235,38 +240,84 @@ function StoreTab() {
   };
 
   if (loading) {
-    return <div className="p-6 text-center text-sm text-muted">Loading settings…</div>;
+    return (
+      <div className="card p-8 text-center text-sm text-[var(--color-content-muted)] animate-pulse">
+        Loading settings…
+      </div>
+    );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="card space-y-4 p-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <form onSubmit={handleSubmit} className="card space-y-6 p-6">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        {/* Store Name */}
         <div>
-          <label className="mb-1.5 block text-sm font-medium text-body">Store name</label>
-          <input className="input-field" value={store.name} onChange={(e) => setStore({ ...store, name: e.target.value })} disabled={saving} />
-        </div>
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-body">Store email</label>
-          <input className="input-field" value={store.email} onChange={(e) => setStore({ ...store, email: e.target.value })} disabled={saving} />
-        </div>
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-body">Store phone</label>
-          <input className="input-field" value={store.phone} onChange={(e) => setStore({ ...store, phone: e.target.value })} disabled={saving} />
-        </div>
-        <div>
-          <label className="mb-1.5 block text-sm font-medium text-body">Free shipping threshold</label>
+          <label className="mb-2 block text-sm font-medium text-[var(--color-content-main)]">
+            Store name
+          </label>
           <input
-            type="number"
-            className="input-field"
-            value={store.freeShippingThreshold}
-            onChange={(e) => setStore({ ...store, freeShippingThreshold: e.target.value })}
-            placeholder="e.g. 50"
+            type="text"
+            className="input-field w-full"
+            placeholder="My Store"
+            value={store.storeName}
+            onChange={(e) => setStore({ ...store, storeName: e.target.value })}
+            disabled={saving}
+          />
+        </div>
+
+        {/* Store Email */}
+        <div>
+          <label className="mb-2 block text-sm font-medium text-[var(--color-content-main)]">
+            Store email
+          </label>
+          <input
+            type="email"
+            className="input-field w-full"
+            placeholder="support@example.com"
+            value={store.storeEmail}
+            onChange={(e) => setStore({ ...store, storeEmail: e.target.value })}
+            disabled={saving}
+          />
+        </div>
+
+        {/* Primary Phone */}
+        <div>
+          <label className="mb-2 block text-sm font-medium text-[var(--color-content-main)]">
+            Primary Phone
+          </label>
+          <input
+            type="text"
+            className="input-field w-full"
+            placeholder="+1 (555) 000-1234"
+            value={store.primaryPhone}
+            onChange={(e) => setStore({ ...store, primaryPhone: e.target.value })}
+            disabled={saving}
+          />
+        </div>
+
+        {/* Secondary Phone */}
+        <div>
+          <label className="mb-2 block text-sm font-medium text-[var(--color-content-main)]">
+            Secondary Phone
+          </label>
+          <input
+            type="text"
+            className="input-field w-full"
+            placeholder="+1 (555) 987-6543"
+            value={store.secondaryPhone}
+            onChange={(e) => setStore({ ...store, secondaryPhone: e.target.value })}
             disabled={saving}
           />
         </div>
       </div>
-      <div className="flex justify-end border-t pt-4" style={{ borderColor: "var(--color-surface-border)" }}>
-        <button type="submit" className="btn-primary" disabled={saving}>
+
+      {/* Action Footer */}
+      <div className="flex justify-end border-t pt-5 border-[var(--color-surface-border)]">
+        <button 
+          type="submit" 
+          className="btn-primary" 
+          disabled={saving}
+        >
           {saving ? "Saving…" : "Save changes"}
         </button>
       </div>

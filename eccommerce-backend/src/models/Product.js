@@ -19,29 +19,16 @@ const productSchema = new mongoose.Schema(
       min: [0, "Price cannot be negative"],
     },
     discountPrice: {
-  type: Number,
-  min: [0, "Discount price cannot be negative"],
-  default: 0,
-  validate: {
-    validator: function validateDiscount(value) {
-      // 1. Agar value null, undefined ya 0 hai toh valid hai
-      if (value === null || value === undefined || value === 0) {
-        return true;
-      }
-
-      // 2. Mongoose Document vs Query Context Handling
-      const price = this instanceof Object && 'price' in this 
-        ? this.price 
-        : this?.getUpdate?.()?.price || this?.getUpdate?.()?.$set?.price;
-
-      // 3. Agar price available nahi (e.g. update query context missing), fail safe exit
-      if (price === undefined) return true;
-
-      return value <= price;
+      type: Number,
+      min: [0, "Discount price cannot be negative"],
+      default: 0,
+      validate: {
+        validator: function validateDiscount(value) {
+          return !value || value <= this.price;
+        },
+        message: "Discount price cannot be greater than price",
+      },
     },
-    message: "Discount price ({VALUE}) cannot be greater than regular price",
-  },
-},
     category: {
       type: String,
       required: [true, "Category is required"],
@@ -69,6 +56,13 @@ const productSchema = new mongoose.Schema(
       trim: true,
       uppercase: true,
     },
+    slug: {
+      type: String,
+      unique: true,
+      trim: true,
+      lowercase: true,
+      index: true,
+    },
     isActive: {
       type: Boolean,
       default: true,
@@ -76,6 +70,30 @@ const productSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// Auto-generate a URL-safe, unique slug from the product name.
+// Existing products (created before this field existed) get one lazily
+// the next time they're saved/updated; new products get one on create.
+productSchema.pre("save", async function generateSlug(next) {
+  if (this.slug && !this.isModified("name")) return next();
+
+  const base = this.name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+
+  let candidate = base;
+  let suffix = 1;
+  const Product = this.constructor;
+  // eslint-disable-next-line no-await-in-loop
+  while (await Product.findOne({ slug: candidate, _id: { $ne: this._id } })) {
+    suffix += 1;
+    candidate = `${base}-${suffix}`;
+  }
+  this.slug = candidate;
+  next();
+});
 
 productSchema.index({ name: "text", description: "text", brand: "text" });
 

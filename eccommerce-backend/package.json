@@ -1,12 +1,12 @@
 {
   "name": "ecommerce-admin-backend",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "description": "E-commerce admin dashboard backend API",
   "type": "module",
-  "main": "server.mjs",
+  "main": "src/server.js",
   "scripts": {
-    "start": "node server.mjs",
-    "dev": "node --watch server.mjs",
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
     "seed:admin": "node src/scripts/seedAdmin.js",
     "seed:demo": "node src/scripts/seedDemo.js"
   },
