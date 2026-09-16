@@ -5,28 +5,32 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
 import { createOrder } from "@/lib/api";
-import { formatPrice, PAYMENT_METHODS } from "@/lib/utils";
+import { formatPrice, estimateShipping } from "@/lib/utils";
 import Button from "@/components/Button";
 import LoadingSpinner from "@/components/LoadingSpinner";
 
 export default function CheckoutPage() {
   const { isAuthenticated, token, user, loading: authLoading } = useAuth();
-  const { items, subtotal, shipping, total, clearCart, hydrated } = useCart();
+  const { items, subtotal, clearCart, hydrated } = useCart();
   const router = useRouter();
 
   const [form, setForm] = useState({
     fullName: "",
     phone: "",
+    whatsapp: "",
     addressLine1: "",
-    addressLine2: "",
-    city: "",
-    state: "",
+    city: "Karachi",
+    state: "Sindh",
     postalCode: "",
     country: "Pakistan",
     paymentMethod: "cod",
   });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  // Orangi Town Sector 8, Karachi hub — petrol/local delivery estimate
+  const shipping = estimateShipping(subtotal, form.city);
+  const total = subtotal + shipping;
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -61,7 +65,7 @@ export default function CheckoutPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    const required = ["fullName", "phone", "addressLine1", "city", "state", "postalCode", "country"];
+    const required = ["fullName", "phone", "whatsapp", "addressLine1", "city", "state", "postalCode"];
     for (const key of required) {
       if (!form[key]?.trim()) {
         setError("Please fill in all required address fields");
@@ -78,15 +82,17 @@ export default function CheckoutPage() {
         })),
         shippingAddress: {
           fullName: form.fullName,
-          phone: form.phone,
+          phone: form.whatsapp || form.phone,
           addressLine1: form.addressLine1,
-          addressLine2: form.addressLine2 || "",
+          addressLine2: form.whatsapp
+            ? `WhatsApp: ${form.whatsapp}`
+            : "",
           city: form.city,
           state: form.state,
           postalCode: form.postalCode,
-          country: form.country,
+          country: "Pakistan",
         },
-        paymentMethod: form.paymentMethod,
+        paymentMethod: "cod",
       };
 
       const res = await createOrder(payload, token);
@@ -104,12 +110,11 @@ export default function CheckoutPage() {
   const fields = [
     { name: "fullName", label: "Full Name", required: true },
     { name: "phone", label: "Phone", required: true },
-    { name: "addressLine1", label: "Address Line 1", required: true },
-    { name: "addressLine2", label: "Address Line 2", required: false },
+    { name: "whatsapp", label: "WhatsApp Number", required: true },
+    { name: "addressLine1", label: "Delivery Address", required: true },
     { name: "city", label: "City", required: true },
     { name: "state", label: "State / Province", required: true },
     { name: "postalCode", label: "Postal Code", required: true },
-    { name: "country", label: "Country", required: true },
   ];
 
   return (
@@ -149,34 +154,36 @@ export default function CheckoutPage() {
                   />
                 </div>
               ))}
+              <div>
+                <label className="block text-sm font-medium text-content-sub mb-1.5">
+                  Country
+                </label>
+                <input
+                  type="text"
+                  value="Pakistan"
+                  readOnly
+                  className="w-full rounded-lg border border-surface-border bg-surface-hover px-4 py-2.5 text-sm text-content-main cursor-not-allowed opacity-90"
+                />
+              </div>
             </div>
+            <p className="mt-3 text-xs text-content-muted">
+              One delivery address per order. Dispatched from Orangi Town, Sector 8, Karachi.
+              Shipping within Pakistan only (Cash on Delivery).
+            </p>
           </div>
 
           <div className="rounded-xl border border-surface-border bg-surface-card p-6">
             <h2 className="text-lg font-semibold text-content-main mb-4">
               Payment Method
             </h2>
-            <div className="space-y-3">
-              {PAYMENT_METHODS.map((m) => (
-                <label
-                  key={m.value}
-                  className={`flex items-center gap-3 rounded-lg border px-4 py-3 cursor-pointer transition ${
-                    form.paymentMethod === m.value
-                      ? "border-brand-primary bg-brand-soft"
-                      : "border-surface-border hover:border-surface-hover"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="paymentMethod"
-                    value={m.value}
-                    checked={form.paymentMethod === m.value}
-                    onChange={handleChange}
-                    className="accent-brand-primary"
-                  />
-                  <span className="text-sm text-content-main">{m.label}</span>
-                </label>
-              ))}
+            <div className="flex items-center gap-3 rounded-lg border border-brand-primary bg-brand-soft px-4 py-3">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-primary text-surface-base text-sm font-bold">
+                Rs
+              </span>
+              <div>
+                <p className="text-sm font-medium text-content-main">Cash on Delivery</p>
+                <p className="text-xs text-content-muted">Pay when your order arrives</p>
+              </div>
             </div>
           </div>
         </div>

@@ -144,7 +144,36 @@ export function getStatusConfig(status) {
  */
 export const PAYMENT_METHODS = [
   { value: "cod", label: "Cash on Delivery" },
-  { value: "card", label: "Card" },
-  { value: "paypal", label: "PayPal" },
-  { value: "bank_transfer", label: "Bank Transfer" },
 ];
+
+
+/**
+ * Shipping estimate based on store location:
+ * Orangi Town, Sector 8, Karachi (motorcycle / local petrol cost).
+ * Approx bike fuel ~Rs 18–22/km; average city trip ~8–12 km one-way.
+ * Karachi local ≈ Rs 200–250. Outside Karachi higher.
+ * Free over Rs 8,000 subtotal.
+ */
+export function estimateShipping(subtotal, city = "") {
+  if (!subtotal || subtotal <= 0) return 0;
+  if (subtotal >= 8000) return 0;
+
+  const c = String(city || "").toLowerCase().trim();
+  const isKarachi =
+    !c ||
+    c.includes("karachi") ||
+    c.includes("orangi") ||
+    c.includes("korangi") ||
+    c.includes("malir") ||
+    c.includes("gulshan") ||
+    c.includes("north nazimabad") ||
+    c.includes("saddar") ||
+    c.includes("clifton") ||
+    c.includes("defence") ||
+    c.includes("dha");
+
+  // Orangi Town Sector 8 hub — local Karachi delivery (petrol + rider)
+  if (isKarachi) return 220;
+  // Other cities in Pakistan (intercity courier share)
+  return 450;
+}

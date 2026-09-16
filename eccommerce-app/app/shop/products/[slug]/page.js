@@ -85,8 +85,23 @@ export default function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex justify-center py-32">
-        <LoadingSpinner size="lg" />
+      <div className="container mx-auto px-4 py-8 md:py-12 animate-pulse">
+        <div className="mb-6 h-4 w-48 rounded bg-surface-hover" />
+        <div className="grid gap-8 lg:grid-cols-2">
+          <div className="aspect-square rounded-2xl bg-surface-card border border-surface-border" />
+          <div className="space-y-4 py-2">
+            <div className="h-3 w-24 rounded bg-surface-hover" />
+            <div className="h-8 w-3/4 rounded bg-surface-hover" />
+            <div className="h-6 w-32 rounded bg-surface-hover" />
+            <div className="h-4 w-full rounded bg-surface-hover" />
+            <div className="h-4 w-5/6 rounded bg-surface-hover" />
+            <div className="h-4 w-2/3 rounded bg-surface-hover" />
+            <div className="flex gap-3 pt-4">
+              <div className="h-10 w-28 rounded-lg bg-surface-hover" />
+              <div className="h-10 w-32 rounded-lg bg-surface-hover" />
+            </div>
+          </div>
+        </div>
       </div>
     );
   }

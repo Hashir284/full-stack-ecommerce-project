@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { estimateShipping } from "@/lib/utils";
 
 const CartContext = createContext(null);
 const CART_KEY = "mughal_cart";
@@ -82,8 +83,9 @@ export function CartProvider({ children }) {
     return sum + unit * i.quantity;
   }, 0);
 
-  // Simple flat shipping for display; backend recalculates
-  const shipping = items.length > 0 ? (subtotal >= 5000 ? 0 : 250) : 0;
+  // Display shipping from Orangi Town Sector 8, Karachi petrol/local estimate.
+  // Backend may still recalculate on order create.
+  const shipping = items.length > 0 ? estimateShipping(subtotal, "Karachi") : 0;
   const total = subtotal + shipping;
 
   return (

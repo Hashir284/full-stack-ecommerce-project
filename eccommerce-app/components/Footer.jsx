@@ -1,11 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const footerLinks = {
-  Shop: [
-    { href: "/shop", label: "All Products" },
-    { href: "/shop/categories", label: "Categories" },
-    { href: "/wishlist", label: "Wishlist" },
-  ],
   Company: [
     { href: "/about", label: "About Us" },
     { href: "/contact", label: "Contact" },
@@ -17,16 +15,22 @@ const footerLinks = {
 };
 
 export default function Footer() {
+  const pathname = usePathname();
+
+  // Auth pages: no footer (cleaner signup/login, no layout jump)
+  if (pathname?.startsWith("/auth")) return null;
+
   return (
-    <footer className="mt-auto border-t border-surface-border bg-surface-card">
+    <footer className="mt-auto border-t border-surface-border bg-surface-card hidden lg:block">
       <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
-          <div className="lg:col-span-1">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
+          <div>
             <Link href="/" className="text-xl font-bold tracking-tight text-content-main">
               MUGHAL <span className="gold-gradient-text">STORE</span>
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-content-sub max-w-xs">
-              Luxury Mughal heritage e-commerce. Premium jewelry, fragrances, attars and handcrafted accessories inspired by royal tradition.
+              Luxury Mughal heritage e-commerce. Premium jewelry, fragrances, attars and
+              handcrafted accessories inspired by royal tradition.
             </p>
           </div>
 
@@ -56,7 +60,7 @@ export default function Footer() {
             © {new Date().getFullYear()} Mughal Store. All rights reserved.
           </p>
           <p className="text-xs text-content-muted">
-            Crafted with heritage & elegance
+            Dispatched from Orangi Town, Sector 8, Karachi
           </p>
         </div>
       </div>
