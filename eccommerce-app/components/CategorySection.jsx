@@ -77,7 +77,7 @@ function CategoryCard({ category }) {
       </h3>
 
       {/* Shop Now Link */}
-      <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-gray-500 transition-colors group-hover:text-black">
+      <span className="mt-0.5 inline-flex font-bold items-center gap-1 text-xs font-semibold text-[#D4AF37] transition-colors ">
         Shop Now <span className="text-sm text-[#D4AF37]">→</span>
       </span>
     </Link>

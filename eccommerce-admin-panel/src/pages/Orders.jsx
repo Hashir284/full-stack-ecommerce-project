@@ -9,7 +9,8 @@ import Pagination from "../components/Pagination";
 import EmptyState from "../components/EmptyState";
 import { TableSkeleton } from "../components/Skeleton";
 
-const currency = (n) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n || 0);
+// Currency helper updated to Rs.
+const currency = (n) => `Rs. ${(n || 0).toLocaleString("en-PK")}`;
 
 const ORDER_STATUSES = ["Pending", "Processing", "Shipped", "Delivered", "Cancelled"];
 const PAYMENT_STATUSES = ["Pending", "Paid", "Failed", "Refunded"];

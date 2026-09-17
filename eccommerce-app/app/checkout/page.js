@@ -91,22 +91,25 @@ export default function CheckoutPage() {
       const fullAddress = `House/Flat No: ${form.houseNo}, ${form.addressLine1}`;
 
       const payload = {
-        items: items.map((i) => ({
-          productId: i.productId,
-          quantity: i.quantity,
-        })),
-        shippingAddress: {
-          fullName: form.fullName,
-          phone: form.whatsapp || form.phone,
-          addressLine1: fullAddress,
-          addressLine2: form.whatsapp ? `WhatsApp: ${form.whatsapp}` : "",
-          city: form.city,
-          state: form.state,
-          postalCode: form.postalCode,
-          country: "Pakistan",
-        },
-        paymentMethod: "cod",
-      };
+  items: items.map((i) => ({
+    productId: i.productId,
+    quantity: i.quantity,
+  })),
+  shippingAddress: {
+    fullName: form.fullName,
+    phone: form.whatsapp || form.phone,
+    addressLine1: fullAddress,
+    addressLine2: form.whatsapp ? `WhatsApp: ${form.whatsapp}` : "",
+    city: form.city,
+    state: form.state,
+    postalCode: form.postalCode,
+    country: "Pakistan",
+  },
+  paymentMethod: "cod",
+  shipping: shipping, // <-- Ye add karein
+  shippingFee: shipping, // <-- (Aapke backend model me jo field name ho)
+  total: total, // <-- Option: total bhi bhej sakte hain
+};
 
       const res = await createOrder(payload, token);
       const order = res.data || res.order || res;

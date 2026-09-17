@@ -116,7 +116,7 @@ export async function removeFromWishlist(productId, token) {
 
 // ─── Orders ─────────────────────────────────────────────
 export async function createOrder(payload, token) {
-  return request("/shop/orders", {
+  return request("/orders", {
     method: "POST",
     body: JSON.stringify(payload),
     token,
@@ -124,11 +124,26 @@ export async function createOrder(payload, token) {
 }
 
 export async function getOrders(token) {
-  return request("/shop/orders", { token });
+  return request("/orders/my-orders", { token });
 }
 
 export async function getOrder(id, token) {
-  return request(`/shop/orders/${id}`, { token });
+  return request(`/orders/${id}`, { token });
+}
+
+export async function updateOrder(id, payload, token) {
+  return request(`/orders/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+    token,
+  });
+}
+
+export async function cancelOrder(id, token) {
+  return request(`/orders/${id}`, {
+    method: "DELETE",
+    token,
+  });
 }
 
 export { API_URL };
