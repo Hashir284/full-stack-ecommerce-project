@@ -11,6 +11,8 @@ import {
   hasProductDiscount,
 } from "@/lib/utils";
 import HeroSection from "@/components/HeroSection";
+import CategorySection from "@/components/CategorySection";
+import FeaturedSection from "@/components/FeaturedSection";
 
 export const dynamic = "force-dynamic";
 
@@ -47,69 +49,10 @@ export default async function HomePage() {
       {/* ── Hero ── */}
      <HeroSection />
       {/* ── Shop by category ── */}
-      <section className="container mx-auto px-4 py-16 md:py-20">
-        <div className="mb-10 text-center">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-brand-light">
-            Departments
-          </p>
-          <h2 className="text-2xl font-bold text-content-main md:text-3xl">
-            Shop by category
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-content-sub">
-            Every collection assembled with an obsessive eye for materials and finish.
-          </p>
-        </div>
-        {categories.length > 0 ? (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 md:gap-5">
-            {categories.slice(0, 8).map((cat) => (
-              <CategoryCard key={cat.name || cat._id} category={cat} />
-            ))}
-          </div>
-        ) : (
-          <p className="text-center text-content-sub">Categories will appear when available.</p>
-        )}
-      </section>
+      <CategorySection categories={categories} />
 
       {/* ── Featured ── */}
-      <section className="border-t border-surface-border bg-surface-card/30">
-        <div className="container mx-auto px-4 py-16 md:py-20">
-          <div className="mb-10 text-center">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-brand-light">
-              Premium collection
-            </p>
-            <h2 className="text-2xl font-bold text-content-main md:text-3xl">
-              Featured <span className="gold-gradient-text">pieces</span>
-            </h2>
-            <p className="mt-2 text-sm text-content-sub">
-              Timeless style · Superior quality · Built for you
-            </p>
-            <div className="mx-auto mt-4 h-0.5 w-12 rounded-full bg-brand-primary" />
-          </div>
-
-          {featured.length > 0 ? (
-            <>
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4 md:gap-6">
-                {featured.map((p) => (
-                  <ProductCard key={p._id} product={p} />
-                ))}
-              </div>
-              <div className="mt-10 text-center">
-                <Link
-                  href="/shop"
-                  className="inline-flex items-center gap-2 rounded-full border border-surface-border px-6 py-2.5 text-sm font-medium text-content-main transition hover:border-brand-primary hover:text-brand-light"
-                >
-                  View all products
-                  <span aria-hidden>→</span>
-                </Link>
-              </div>
-            </>
-          ) : (
-            <p className="text-center text-content-sub py-8">
-              Products will appear here once available from the store.
-            </p>
-          )}
-        </div>
-      </section>
+      <FeaturedSection featured={featured} />
 
       {/* ── Spotlight ── */}
       {spotlight && spotlight._id && (

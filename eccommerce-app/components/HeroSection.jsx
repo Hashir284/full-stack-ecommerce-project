@@ -51,7 +51,7 @@ export default function HeroSection() {
           <div className="mt-8">
             <Link
               href="/shop"
-              className="inline-flex items-center gap-3 rounded-md bg-[#D4AF37] px-8 py-3.5 text-xs sm:text-sm font-bold uppercase tracking-widest text-black shadow-xl shadow-black/50 transition-all hover:bg-[#E5C158] hover:scale-105"
+              className="inline-flex items-center gap-3 rounded-md bg-[#D4AF37] px-8 py-3.5 text-xs sm:text-sm font-bold uppercase tracking-widest text-black shadow-xl shadow-black/50 transition-all hover:bg-[#E5C158]"
             >
               SHOP NOW
               <span className="text-base">→</span>
