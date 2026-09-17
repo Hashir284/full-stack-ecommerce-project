@@ -10,6 +10,7 @@ import {
   getImageUrl,
   hasProductDiscount,
 } from "@/lib/utils";
+import HeroSection from "@/components/HeroSection";
 
 export const dynamic = "force-dynamic";
 
@@ -44,60 +45,7 @@ export default async function HomePage() {
   return (
     <div>
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden border-b border-surface-border">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_40%,rgba(201,162,39,0.12),transparent_55%)] pointer-events-none" />
-        <div className="container mx-auto grid items-center gap-10 px-4 py-16 md:py-24 lg:grid-cols-2 lg:py-28">
-          <div className="relative z-10 max-w-xl">
-            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-brand-primary/35 bg-brand-soft px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-light">
-              <span className="text-brand-primary">◆</span> The 2026 collection
-            </span>
-            <h1 className="text-4xl font-bold leading-[1.1] tracking-tight text-content-main sm:text-5xl lg:text-[3.25rem]">
-              Timeless luxury in{" "}
-              <span className="gold-gradient-text">black &amp; gold.</span>
-            </h1>
-            <p className="mt-5 text-base leading-relaxed text-content-sub sm:text-lg">
-              Curated jewelry, fragrances, attars and handcrafted accessories for those
-              who appreciate quiet, deliberate excellence — inspired by Mughal heritage.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/shop"
-                className="inline-flex items-center gap-2 rounded-full bg-brand-primary px-6 py-3 text-sm font-semibold text-surface-base transition hover:bg-brand-light"
-              >
-                Shop the collection
-                <span aria-hidden>→</span>
-              </Link>
-              <Link
-                href="/shop/categories"
-                className="inline-flex items-center rounded-full border border-surface-border px-6 py-3 text-sm font-medium text-content-main transition hover:border-brand-primary/50 hover:text-brand-light"
-              >
-                Browse categories
-              </Link>
-            </div>
-          </div>
-
-          <div className="relative mx-auto hidden w-full max-w-md lg:block lg:max-w-none">
-            {spotlight && spotlight._id ? (
-              <div className="relative aspect-square overflow-hidden rounded-3xl border border-surface-border bg-surface-card gold-border-glow">
-                <ProductImage
-                  src={getImageUrl(spotlight.images)}
-                  alt={spotlight.name}
-                  fill
-                  variant="gallery"
-                  className="object-cover"
-                  priority
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-surface-base/60 via-transparent to-transparent" />
-              </div>
-            ) : (
-              <div className="flex aspect-square items-center justify-center rounded-3xl border border-surface-border bg-surface-card">
-                <span className="text-sm text-content-muted">Mughal Store</span>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
+     <HeroSection />
       {/* ── Shop by category ── */}
       <section className="container mx-auto px-4 py-16 md:py-20">
         <div className="mb-10 text-center">
