@@ -1,54 +1,66 @@
 @import "tailwindcss";
 
 @theme {
-  /* Surface & Background — deep royal black */
-  --color-surface-base: #0A0908;
-  --color-surface-card: #161210;
-  --color-surface-hover: #1F1A14;
-  --color-surface-border: #3D3426;
+  /* Surface & Background — Off White / Cream */
+  --color-surface-base: #F5F3EE;
+  --color-surface-card: #FFFFFF;
+  --color-surface-hover: #EBE7DD;
+  --color-surface-border: #D4AF37;
 
-  /* Brand — royal gold */
-  --color-brand-primary: #C9A227;
-  --color-brand-hover: #B8860B;
-  --color-brand-light: #E8C547;
-  --color-brand-soft: rgba(201, 162, 39, 0.14);
+  /* Brand — Gold */
+  --color-brand-primary: #D4AF37;
+  --color-brand-hover: #B8941F;
+  --color-brand-light: #E3C45A;
+  --color-brand-soft: rgba(212, 175, 55, 0.14);
 
-  /* Typography — warm ivory */
-  --color-content-main: #F7F0E0;
-  --color-content-sub: #B8A88A;
-  --color-content-muted: #7A6E5A;
+  /* Typography */
+  --color-content-main: #0B0B0B;
+  --color-content-sub: #5F5F5F;
+  --color-content-muted: #A6A6A6;
 
   /* Status accents */
-  --color-accent-success: #3D9B6E;
-  --color-accent-success-soft: rgba(61, 155, 110, 0.14);
+  --color-accent-success: #4CAF50;
+  --color-accent-success-soft: rgba(76, 175, 80, 0.14);
+
   --color-accent-danger: #D94A4A;
   --color-accent-danger-soft: rgba(217, 74, 74, 0.14);
-  --color-accent-warning: #E0A800;
-  --color-accent-warning-soft: rgba(224, 168, 0, 0.14);
-  --color-accent-info: #5B9BD5;
-  --color-accent-info-soft: rgba(91, 155, 213, 0.14);
+
+  --color-accent-warning: #D4AF37;
+  --color-accent-warning-soft: rgba(212, 175, 55, 0.14);
+
+  --color-accent-info: #5B8DB8;
+  --color-accent-info-soft: rgba(91, 141, 184, 0.14);
 }
 
 :root {
-  --brand-50: #FBF6E8;
+  /* Brand */
+  --brand-50: #FFFDF5;
   --brand-100: var(--color-brand-soft);
-  --brand-500: var(--color-brand-primary);
-  --brand-600: var(--color-brand-hover);
-  --brand-700: #8B6914;
-  --panel-bg: var(--color-surface-base);
-  --panel-card: var(--color-surface-card);
-  --panel-sidebar: var(--color-surface-card);
-  --panel-header: var(--color-surface-card);
-  --panel-hover: var(--color-surface-hover);
-  --text-heading: var(--color-content-main);
-  --text-body: var(--color-content-main);
-  --text-muted: var(--color-content-sub);
-  --badge-pending-bg: var(--color-accent-warning-soft);
-  --badge-pending-text: var(--color-accent-warning);
-  --badge-shipped-bg: var(--color-accent-info-soft);
-  --badge-shipped-text: var(--color-accent-info);
-  --badge-delivered-bg: var(--color-accent-success-soft);
-  --badge-delivered-text: var(--color-accent-success);
+  --brand-500: #D4AF37;
+  --brand-600: #B8941F;
+  --brand-700: #8F7215;
+
+  /* Panels */
+  --panel-bg: #F5F3EE;
+  --panel-card: #FFFFFF;
+  --panel-sidebar: #0B0B0B;
+  --panel-header: #FFFFFF;
+  --panel-hover: #EBE7DD;
+
+  /* Typography */
+  --text-heading: #0B0B0B;
+  --text-body: #0B0B0B;
+  --text-muted: #A6A6A6;
+
+  /* Status badges */
+  --badge-pending-bg: rgba(212, 175, 55, 0.14);
+  --badge-pending-text: #B8941F;
+
+  --badge-shipped-bg: rgba(91, 141, 184, 0.14);
+  --badge-shipped-text: #5B8DB8;
+
+  --badge-delivered-bg: rgba(76, 175, 80, 0.14);
+  --badge-delivered-text: #4CAF50;
 }
 
 html {
