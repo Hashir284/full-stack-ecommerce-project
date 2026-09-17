@@ -5,8 +5,10 @@ import { usePathname } from "next/navigation";
 
 const footerLinks = {
   Company: [
+    { href: "/", label: "Home" },
     { href: "/about", label: "About Us" },
     { href: "/contact", label: "Contact" },
+    { href: "/shop/categories", label: "Shop by Category" },
   ],
   Legal: [
     { href: "/privacy", label: "Privacy Policy" },
