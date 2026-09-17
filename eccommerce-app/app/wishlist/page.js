@@ -35,8 +35,8 @@ export default function WishlistPage() {
   ).filter((p) => p && p._id);
 
   return (
-    <div className="container mx-auto px-4 py-8 md:py-12">
-      <h1 className="text-3xl font-bold text-content-main mb-8">Wishlist</h1>
+    <div className="container mx-auto px-4 md:pt-6.5 py-8 md:py-12">
+      
       {products.length === 0 ? (
         <EmptyState
           title="Your wishlist is empty"
@@ -44,12 +44,13 @@ export default function WishlistPage() {
           actionLabel="Browse products"
           actionHref="/shop"
         />
-      ) : (
+      ) : (<>
+        <h1 className="text-3xl font-bold text-content-main mb-8">Wishlist</h1>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {products.map((p) => (
             <ProductCard key={p._id} product={p} />
           ))}
-        </div>
+        </div></>
       )}
     </div>
   );

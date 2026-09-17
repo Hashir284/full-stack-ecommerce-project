@@ -55,64 +55,60 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="container mx-auto flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-10">
-      <div className="w-full max-w-md min-h-[520px] rounded-2xl border border-surface-border bg-surface-card p-8 shadow-xl flex flex-col">
+    <div className="container mx-auto flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md rounded-2xl border border-surface-border bg-surface-card p-6 md:p-8 shadow-xl flex flex-col justify-center">
         <h1 className="text-2xl font-bold text-content-main text-center mb-1">
           Create account
         </h1>
-        <p className="text-center text-sm text-content-sub mb-8">
+        <p className="text-center text-sm text-content-sub mb-6">
           Join Mughal Store
         </p>
 
         {authLoading ? (
-          <div className="flex flex-1 items-center justify-center">
+          <div className="flex items-center justify-center py-12">
             <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand-primary border-t-transparent" />
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4 flex-1 flex flex-col">
-            <div className="min-h-[44px]">
-              {error && (
-                <div className="rounded-lg bg-accent-danger-soft px-4 py-3 text-sm text-accent-danger">
-                  {error}
-                </div>
-              )}
-            </div>
-            {["name", "email", "password", "confirm"].map((field) => (
-              <div key={field}>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <div className="rounded-lg bg-accent-danger-soft px-4 py-3 text-sm text-accent-danger text-center">
+                {error}
+              </div>
+            )}
+
+            {[
+              { id: "name", label: "Name", type: "text", auto: "name" },
+              { id: "email", label: "Email", type: "email", auto: "email" },
+              { id: "password", label: "Password", type: "password", auto: "new-password" },
+              { id: "confirm", label: "Confirm password", type: "password", auto: "new-password" },
+            ].map((field) => (
+              <div key={field.id}>
                 <label
-                  htmlFor={field}
-                  className="block text-sm font-medium text-content-sub mb-1.5 capitalize"
+                  htmlFor={field.id}
+                  className="block text-sm font-medium text-content-sub mb-1.5"
                 >
-                  {field === "confirm" ? "Confirm password" : field}
+                  {field.label}
                 </label>
                 <input
-                  id={field}
-                  name={field}
-                  type={
-                    field.includes("password") || field === "confirm"
-                      ? "password"
-                      : field === "email"
-                        ? "email"
-                        : "text"
-                  }
-                  value={form[field]}
+                  id={field.id}
+                  name={field.id}
+                  type={field.type}
+                  value={form[field.id]}
                   onChange={handleChange}
-                  autoComplete={
-                    field === "password" || field === "confirm"
-                      ? "new-password"
-                      : field
-                  }
-                  className="w-full rounded-lg border border-surface-border bg-surface-base px-4 py-2.5 text-sm text-content-main focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary"
+                  autoComplete={field.auto}
+                  className="w-full rounded-lg border border-surface-border bg-surface-base px-4 py-2.5 text-sm text-content-main focus:border-brand-primary focus:outline-none focus:ring-1 focus:ring-brand-primary transition-colors"
                   required
                 />
               </div>
             ))}
-            <Button type="submit" loading={loading} className="w-full mt-auto">
+
+            <Button type="submit" loading={loading} className="w-full pt-3">
               Create account
             </Button>
+
             <p className="text-center text-sm text-content-sub pt-2">
               Already have an account?{" "}
-              <Link href="/auth/login" className="text-brand-light hover:underline">
+              <Link href="/auth/login" className="text-brand-light font-medium hover:underline">
                 Sign in
               </Link>
             </p>

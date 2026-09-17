@@ -1,46 +1,37 @@
 import Link from "next/link";
-import ProductImage from "./ProductImage";
 
 export default function CategoryCard({ category }) {
-  if (!category) return null;
-  const name = category.name || category;
-  const count = category.count ?? category.productCount;
-  const image = category.image;
+  const title = category.name || category.title || "Category";
+  const imageSrc = category.image || category.imageUrl || "/placeholder.jpg";
+  const slug = category.slug || category._id;
 
   return (
     <Link
-      href={`/shop/categories/${encodeURIComponent(name)}`}
-      className="group relative flex flex-col overflow-hidden rounded-2xl border border-surface-border bg-surface-card transition duration-300 hover:border-brand-primary/45"
+      href={`/shop?category=${slug}`}
+      className="group relative flex aspect-square w-full flex-col justify-end overflow-hidden rounded-2xl border border-surface-border bg-surface-dark p-5 shadow-sm transition-all duration-300 hover:shadow-xl"
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-[#0D0C0A]">
-        {image ? (
-          <ProductImage
-            src={image}
-            alt={name}
-            fill
-            sizes="(max-width: 640px) 100vw, 25vw"
-            className="object-cover transition duration-500 group-hover:scale-105"
-            quality={80}
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center bg-gradient-to-br from-surface-hover to-surface-card">
-            <span className="text-5xl font-light text-brand-primary/30 uppercase tracking-widest">
-              {String(name).charAt(0)}
-            </span>
-          </div>
+      {/* Background Image using standard img tag */}
+      {imageSrc && (
+        <img
+          src={imageSrc}
+          alt={title}
+          className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500"
+        />
+      )}
+
+      {/* Dark Gradient Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent transition-opacity group-hover:from-black/90" />
+
+      {/* Content */}
+      <div className="relative z-10 flex flex-col">
+        <h2 className="text-lg font-bold text-white transition-colors group-hover:text-brand-primary">
+          {title}
+        </h2>
+        {category.itemCount !== undefined && (
+          <p className="text-xs font-medium text-text-sub mt-0.5">
+            {category.itemCount} Products
+          </p>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-surface-base via-surface-base/20 to-transparent opacity-90" />
-        <div className="absolute bottom-0 left-0 right-0 p-4">
-          <h3 className="text-base font-semibold capitalize text-content-main">{name}</h3>
-          {count != null && (
-            <p className="mt-0.5 text-xs text-content-muted">
-              {count} {count === 1 ? "item" : "items"}
-            </p>
-          )}
-          <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-brand-light transition group-hover:gap-2">
-            Shop now <span aria-hidden>→</span>
-          </span>
-        </div>
       </div>
     </Link>
   );

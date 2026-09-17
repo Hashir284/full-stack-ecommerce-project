@@ -18,7 +18,7 @@ export default function CartPage() {
   if (items.length === 0) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-3xl font-bold text-content-main mb-8">Your Cart</h1>
+        {/* <h1 className="text-3xl font-bold text-content-main mb-8">Your Cart</h1> */}
         <EmptyState
           title="Your cart is empty"
           description="Browse our collection and add something special."
@@ -30,7 +30,7 @@ export default function CartPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 md:py-12">
+    <div className="container mx-auto px-4 py-8 md:pt-7 md:py-12">
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-3xl font-bold text-content-main">Your Cart</h1>
         <button

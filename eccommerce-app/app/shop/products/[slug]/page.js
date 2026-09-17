@@ -85,7 +85,7 @@ export default function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="container mx-auto px-4 py-8 md:py-12 animate-pulse">
+      <div className="container mx-auto px-4 md:pt-6 py-8 md:py-12 animate-pulse">
         <div className="mb-6 h-4 w-48 rounded bg-surface-hover" />
         <div className="grid gap-8 lg:grid-cols-2">
           <div className="aspect-square rounded-2xl bg-surface-card border border-surface-border" />
@@ -146,7 +146,7 @@ export default function ProductDetailPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 md:py-12">
+    <div className="container mx-auto px-4 md:pt-6 py-8 md:py-12">
       <nav className="mb-6 text-sm text-content-muted">
         <Link href="/shop" className="hover:text-brand-light">
           Shop
