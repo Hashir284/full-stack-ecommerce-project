@@ -2,6 +2,9 @@
 
 @theme {
   /* Surface & Background — Off White / Cream */
+  --color-surface-dark: #0B0B0B;
+  --color-card-dark: #161616;
+  --color-border-dark: #090A0C;
   --color-surface-base: #F5F3EE;
   --color-surface-card: #FFFFFF;
   --color-surface-hover: #EBE7DD;
@@ -14,6 +17,8 @@
   --color-brand-soft: rgba(212, 175, 55, 0.14);
 
   /* Typography */
+  --color-text-white: #FFFFFF;
+  --color-text-sub: #A6A6A6;
   --color-content-main: #0B0B0B;
   --color-content-sub: #5F5F5F;
   --color-content-muted: #A6A6A6;
