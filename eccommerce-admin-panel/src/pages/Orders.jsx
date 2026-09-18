@@ -210,6 +210,8 @@ export default function Orders() {
               <div className="divide-y rounded-lg border" style={{ borderColor: "var(--color-surface-border)" }}>
                 {selectedOrder.items?.map((item, i) => (
                   <div key={i} className="flex items-center justify-between px-3 py-2.5" style={{ borderColor: "var(--color-surface-border)" }}>
+                    {console.log(item)
+                    }
                     <div className="flex items-center gap-3">
                       <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-md" style={{ backgroundColor: "var(--color-surface-hover)" }}>
                         {item.image ? <img src={item.image} alt="" className="h-full w-full object-cover" /> : <ShoppingCart size={14} className="text-muted" />}
@@ -224,7 +226,7 @@ export default function Orders() {
                 ))}
               </div>
             </div>
-
+            
             <div className="grid grid-cols-2 gap-3 rounded-lg border p-3 text-xs" style={{ borderColor: "var(--color-surface-border)" }}>
               <div className="flex justify-between col-span-2"><span className="text-muted">Subtotal</span><span className="text-body">{currency(selectedOrder.subtotal)}</span></div>
               <div className="flex justify-between col-span-2"><span className="text-muted">Discount</span><span className="text-body">-{currency(selectedOrder.discount)}</span></div>

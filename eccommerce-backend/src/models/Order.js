@@ -48,8 +48,8 @@ const orderSchema = new mongoose.Schema(
     total: { type: Number, required: true, min: 0 },
     paymentMethod: {
       type: String,
-      enum: ["cod", "card", "paypal", "bank_transfer"],
-      default: "cod",
+      enum: ["cash on delivery", "card", "paypal", "bank_transfer"],
+      default: "cash on delivery",
     },
     paymentStatus: {
       type: String,

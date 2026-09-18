@@ -9,38 +9,45 @@ import { formatPrice, estimateShipping } from "@/lib/utils";
 import Button from "@/components/Button";
 import LoadingSpinner from "@/components/LoadingSpinner";
 
-const PROVINCES = [
-  "Sindh",
-  "Punjab",
-  "Khyber Pakhtunkhwa",
-  "Balochistan",
-  "Islamabad Capital Territory",
-  "Gilgit-Baltistan",
-  "Azad Jammu & Kashmir",
-];
+// Pakistan Provinces & Cities Data
+const PROVINCE_CITIES = {
+  Sindh: ["Karachi", "Hyderabad", "Sukkur", "Larkana", "Nawabshah", "Mirpur Khas"],
+  Punjab: ["Lahore", "Faisalabad", "Rawalpindi", "Multan", "Gujranwala", "Sialkot"],
+  "Khyber Pakhtunkhwa": ["Peshawar", "Mardan", "Abbottabad", "Swat", "Kohat"],
+  Balochistan: ["Quetta", "Gwadar", "Turbat", "Sibi", "Khuzdar"],
+  "Islamabad Capital Territory": ["Islamabad"],
+  "Gilgit-Baltistan": ["Gilgit", "Skardu"],
+  "Azad Jammu & Kashmir": ["Muzaffarabad", "Mirpur", "Rawalakot"],
+};
 
 export default function CheckoutPage() {
   const { isAuthenticated, token, user, loading: authLoading } = useAuth();
   const { items, subtotal, clearCart, hydrated } = useCart();
+  const [orderPlaced, setOrderPlaced] = useState(false);
   const router = useRouter();
 
   const [form, setForm] = useState({
     fullName: "",
     phone: "",
     whatsapp: "",
-    houseNo: "",
     addressLine1: "",
     state: "Sindh",
     city: "Karachi",
+    customCity: "",
     postalCode: "",
     country: "Pakistan",
-    paymentMethod: "cod",
+    paymentMethod: "cash on delivery",
   });
 
+  const [isCustomCity, setIsCustomCity] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const shipping = estimateShipping(subtotal, form.city);
+  // Dynamic city resolution
+  const finalCity = isCustomCity ? form.customCity : form.city;
+
+  // Orangi Town Sector 8, Karachi hub — delivery estimate
+  const shipping = estimateShipping(subtotal, finalCity);
   const total = subtotal + shipping;
 
   useEffect(() => {
@@ -64,21 +71,46 @@ export default function CheckoutPage() {
 
   if (!isAuthenticated) return null;
 
-  if (items.length === 0) {
+  useEffect(() => {
+  if (hydrated && isAuthenticated && items.length === 0 && !orderPlaced) {
     router.replace("/cart");
-    return null;
   }
+}, [hydrated, isAuthenticated, items.length, router, orderPlaced]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((f) => ({ ...f, [name]: value }));
   };
 
+  const handleStateChange = (e) => {
+    const newState = e.target.value;
+    const defaultCity = PROVINCE_CITIES[newState]?.[0] || "Other";
+    
+    setForm((f) => ({
+      ...f,
+      state: newState,
+      city: defaultCity,
+      customCity: "",
+    }));
+    setIsCustomCity(false);
+  };
+
+  const handleCityChange = (e) => {
+    const value = e.target.value;
+    if (value === "Other") {
+      setIsCustomCity(true);
+      setForm((f) => ({ ...f, city: "Other", customCity: "" }));
+    } else {
+      setIsCustomCity(false);
+      setForm((f) => ({ ...f, city: value, customCity: "" }));
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
-    const required = ["fullName", "phone", "whatsapp", "houseNo", "addressLine1", "state", "city", "postalCode"];
+    const required = ["fullName", "phone", "whatsapp", "addressLine1", "state", "postalCode"];
     for (const key of required) {
       if (!form[key]?.trim()) {
         setError("Please fill in all required address fields");
@@ -86,37 +118,51 @@ export default function CheckoutPage() {
       }
     }
 
+    if (!finalCity?.trim()) {
+      setError("Please specify your city");
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const fullAddress = `House/Flat No: ${form.houseNo}, ${form.addressLine1}`;
+      // Checkout Page me payload banate waqt finalCity ki jagah directly form.city use karein:
 
-      const payload = {
+// CheckoutPage.jsx ke andar handleSubmit function me payload ko aise update karein:
+
+const payload = {
   items: items.map((i) => ({
-    productId: i.productId,
-    quantity: i.quantity,
+    product: i.productId, // Product ObjectId
+    name: i.name,         // Required by backend
+    price: i.discountPrice != null && Number(i.discountPrice) > 0 && Number(i.discountPrice) < Number(i.price)
+      ? Number(i.discountPrice)
+      : Number(i.price),  // Required by backend
+    quantity: Number(i.quantity),
+    image: i.image || "",
   })),
   shippingAddress: {
     fullName: form.fullName,
-    phone: form.whatsapp || form.phone,
-    addressLine1: fullAddress,
+    phone: form.phone,
+    addressLine1: form.addressLine1,
     addressLine2: form.whatsapp ? `WhatsApp: ${form.whatsapp}` : "",
     city: form.city,
     state: form.state,
     postalCode: form.postalCode,
     country: "Pakistan",
   },
-  paymentMethod: "cod",
-  shipping: shipping, // <-- Ye add karein
-  shippingFee: shipping, // <-- (Aapke backend model me jo field name ho)
-  total: total, // <-- Option: total bhi bhej sakte hain
+  paymentMethod: "cash on delivery",
+  subtotal: Number(subtotal),
+  shipping: Number(shipping),
+  discount: 0,
 };
 
       const res = await createOrder(payload, token);
       const order = res.data || res.order || res;
+      setOrderPlaced(true);
       clearCart();
+      router.push(`/account/orders`);
       const orderId = order._id || order.id || "";
-      router.push(`/order-success?id=${orderId}`);
     } catch (err) {
+      console.error(err);
       setError(err.message || "Failed to place order. Please try again.");
     } finally {
       setSubmitting(false);
@@ -184,39 +230,23 @@ export default function CheckoutPage() {
                 />
               </div>
 
-              {/* House No Field (Separate) */}
-              <div>
-                <label htmlFor="houseNo" className="block text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
-                  House / Flat / Plot No. <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
-                </label>
-                <input
-                  id="houseNo"
-                  name="houseNo"
-                  value={form.houseNo}
-                  onChange={handleChange}
-                  placeholder="For Example: House# 123"
-                  required
-                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
-                />
-              </div>
-
-              {/* Street Address / Area Field (Separate) */}
-              <div>
+              {/* Delivery Address / House No. */}
+              <div className="sm:col-span-2">
                 <label htmlFor="addressLine1" className="block text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
-                  Delivery Address <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
+                  House No. & Street Address <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
                 </label>
                 <input
                   id="addressLine1"
                   name="addressLine1"
                   value={form.addressLine1}
                   onChange={handleChange}
-                  placeholder="Street# 123, ABC Road, Sector Name"
+                  placeholder="For Example: House# 123, Street# 123, ABC Road"
                   required
                   className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
                 />
               </div>
 
-              {/* Province Select Dropdown */}
+              {/* Province / State Select */}
               <div>
                 <label htmlFor="state" className="block text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
                   Province <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
@@ -225,11 +255,11 @@ export default function CheckoutPage() {
                   id="state"
                   name="state"
                   value={form.state}
-                  onChange={handleChange}
+                  onChange={handleStateChange}
                   required
                   className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
                 >
-                  {PROVINCES.map((province) => (
+                  {Object.keys(PROVINCE_CITIES).map((province) => (
                     <option key={province} value={province}>
                       {province}
                     </option>
@@ -237,22 +267,23 @@ export default function CheckoutPage() {
                 </select>
               </div>
 
-              {/* City Text Input */}
-              <div>
-                <label htmlFor="city" className="block text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
-                  City <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
-                </label>
-                <input
-                  id="city"
-                  name="city"
-                  type="text"
-                  value={form.city}
-                  onChange={handleChange}
-                  placeholder="Enter your city name"
-                  required
-                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
-                />
-              </div>
+              {/* City Select */}
+              {/* City Text Input Field */}
+<div>
+  <label htmlFor="city" className="block text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
+    City <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
+  </label>
+  <input
+    id="city"
+    name="city"
+    type="text"
+    value={form.city}
+    onChange={handleChange}
+    placeholder="Enter your city name"
+    required
+    className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
+  />
+</div>
 
               {/* Postal Code */}
               <div>
@@ -269,7 +300,7 @@ export default function CheckoutPage() {
                 />
               </div>
 
-              {/* Country */}
+              {/* Country (Read-only) */}
               <div>
                 <label className="block text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
                   Country
