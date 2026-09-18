@@ -1,4 +1,4 @@
-const API_URL = process.env.api || "https://mughaleccomercestorebackendapi.vercel.app/api";
+const API_URL = process.env.myapi || "https://mughaleccomercestorebackendapi.vercel.app/api";
 
 /**
  * Centralized API client
