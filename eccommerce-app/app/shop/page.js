@@ -93,7 +93,7 @@ function ShopContent() {
               if (e.key === "Enter") updateParams({ search: e.target.value, page: 1 });
             }}
             placeholder="Search products..."
-            className="w-full rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] transition focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none focus:ring-1 focus:ring-[var(--color-brand-primary,#D4AF37)] shadow-sm"
+            className="w-full rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] transition focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none focus:ring-1 focus:ring-[var(--color-brand-primary,#D4AF37)] shadow-xs"
           />
         </div>
       </div>
@@ -106,7 +106,7 @@ function ShopContent() {
         <select
           value={category}
           onChange={(e) => updateParams({ category: e.target.value })}
-          className="w-full rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] transition focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none focus:ring-1 focus:ring-[var(--color-brand-primary,#D4AF37)] shadow-sm cursor-pointer"
+          className="w-full rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] transition focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none focus:ring-1 focus:ring-[var(--color-brand-primary,#D4AF37)] shadow-xs cursor-pointer"
         >
           <option value="">All Categories</option>
           {categories.map((c) => (
@@ -128,7 +128,7 @@ function ShopContent() {
             placeholder="Min"
             defaultValue={minPrice}
             onBlur={(e) => updateParams({ minPrice: e.target.value })}
-            className="w-full rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] px-3 py-2 text-sm text-[var(--color-content-main,#0B0B0B)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none shadow-sm"
+            className="w-full rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] px-3 py-2 text-sm text-[var(--color-content-main,#0B0B0B)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none shadow-xs"
           />
           <span className="text-[var(--color-content-muted,#A6A6A6)] text-xs font-semibold">-</span>
           <input
@@ -136,7 +136,7 @@ function ShopContent() {
             placeholder="Max"
             defaultValue={maxPrice}
             onBlur={(e) => updateParams({ maxPrice: e.target.value })}
-            className="w-full rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] px-3 py-2 text-sm text-[var(--color-content-main,#0B0B0B)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none shadow-sm"
+            className="w-full rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] px-3 py-2 text-sm text-[var(--color-content-main,#0B0B0B)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none shadow-xs"
           />
         </div>
       </div>
@@ -149,7 +149,7 @@ function ShopContent() {
         <select
           value={availability}
           onChange={(e) => updateParams({ availability: e.target.value })}
-          className="w-full rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none shadow-sm cursor-pointer"
+          className="w-full rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none shadow-xs cursor-pointer"
         >
           <option value="">All Items</option>
           <option value="in_stock">In Stock Only</option>
@@ -165,7 +165,7 @@ function ShopContent() {
         <select
           value={sort}
           onChange={(e) => updateParams({ sort: e.target.value })}
-          className="w-full rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none shadow-sm cursor-pointer"
+          className="w-full rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none shadow-xs cursor-pointer"
         >
           {SORT_OPTIONS.map((o) => (
             <option key={o.value} value={o.value}>
@@ -189,7 +189,7 @@ function ShopContent() {
   );
 
   return (
-    <div className="container mx-auto px-4 py-6 md:py-10">
+    <div className="container mx-auto px-4 md:pt-5 py-6 md:py-10">
       {/* Page Header */}
       <div className="mb-6 md:mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[var(--color-surface-hover,#EBE7DD)] pb-6">
         <div>
@@ -206,7 +206,7 @@ function ShopContent() {
           <button
             type="button"
             onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
-            className="flex-1 lg:hidden flex items-center justify-center gap-2 rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] px-4 py-2.5 text-sm font-semibold text-[var(--color-content-main,#0B0B0B)] shadow-sm active:scale-95 transition"
+            className="flex-1 lg:hidden flex items-center justify-center gap-2 rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] px-4 py-2.5 text-sm font-semibold text-[var(--color-content-main,#0B0B0B)] shadow-xs active:scale-95 transition"
           >
             <span>Filters</span>
             {activeFiltersCount > 0 && (
@@ -221,7 +221,7 @@ function ShopContent() {
             <select
               value={sort}
               onChange={(e) => updateParams({ sort: e.target.value })}
-              className="w-full rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] px-3 py-2.5 text-sm font-semibold text-[var(--color-content-main,#0B0B0B)] focus:outline-none shadow-sm"
+              className="w-full rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] px-3 py-2.5 text-sm font-semibold text-[var(--color-content-main,#0B0B0B)] focus:outline-none shadow-xs"
             >
               {SORT_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -235,8 +235,8 @@ function ShopContent() {
 
       {/* Main Layout Container */}
       <div className="flex flex-col lg:flex-row gap-8 items-start">
-        {/* Desktop Sidebar */}
-        <aside className="hidden lg:block lg:w-72 shrink-0 rounded-2xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] p-6 shadow-xs sticky top-24">
+        {/* Desktop Sidebar (Non-Sticky) */}
+        <aside className="hidden lg:block lg:w-72 shrink-0 rounded-2xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] p-6 shadow-xs">
           <FilterSidebar />
         </aside>
 

@@ -46,21 +46,31 @@ export default function CheckoutPage() {
   // Dynamic city resolution
   const finalCity = isCustomCity ? form.customCity : form.city;
 
-  // Orangi Town Sector 8, Karachi hub — delivery estimate
+  // Shipping calculation
   const shipping = estimateShipping(subtotal, finalCity);
   const total = subtotal + shipping;
 
+  // 1. Auth check effect
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
       router.replace("/auth/login?redirect=/checkout");
     }
   }, [authLoading, isAuthenticated, router]);
 
+  // 2. Prefill user data effect
   useEffect(() => {
     if (user?.name) setForm((f) => ({ ...f, fullName: user.name }));
     if (user?.phone) setForm((f) => ({ ...f, phone: user.phone }));
   }, [user]);
 
+  // 3. Cart check effect (Isse top-level par move kar diya gaya hai)
+  useEffect(() => {
+    if (hydrated && isAuthenticated && items.length === 0 && !orderPlaced) {
+      router.replace("/cart");
+    }
+  }, [hydrated, isAuthenticated, items.length, router, orderPlaced]);
+
+  // --- EARLY RETURNS (Sabh Hooks ke neche rahenge) ---
   if (authLoading || !hydrated) {
     return (
       <div className="flex justify-center py-24">
@@ -71,12 +81,7 @@ export default function CheckoutPage() {
 
   if (!isAuthenticated) return null;
 
-  useEffect(() => {
-  if (hydrated && isAuthenticated && items.length === 0 && !orderPlaced) {
-    router.replace("/cart");
-  }
-}, [hydrated, isAuthenticated, items.length, router, orderPlaced]);
-
+  // Form Handlers
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((f) => ({ ...f, [name]: value }));
@@ -85,7 +90,7 @@ export default function CheckoutPage() {
   const handleStateChange = (e) => {
     const newState = e.target.value;
     const defaultCity = PROVINCE_CITIES[newState]?.[0] || "Other";
-    
+
     setForm((f) => ({
       ...f,
       state: newState,
@@ -93,17 +98,6 @@ export default function CheckoutPage() {
       customCity: "",
     }));
     setIsCustomCity(false);
-  };
-
-  const handleCityChange = (e) => {
-    const value = e.target.value;
-    if (value === "Other") {
-      setIsCustomCity(true);
-      setForm((f) => ({ ...f, city: "Other", customCity: "" }));
-    } else {
-      setIsCustomCity(false);
-      setForm((f) => ({ ...f, city: value, customCity: "" }));
-    }
   };
 
   const handleSubmit = async (e) => {
@@ -125,42 +119,40 @@ export default function CheckoutPage() {
 
     setSubmitting(true);
     try {
-      // Checkout Page me payload banate waqt finalCity ki jagah directly form.city use karein:
-
-// CheckoutPage.jsx ke andar handleSubmit function me payload ko aise update karein:
-
-const payload = {
-  items: items.map((i) => ({
-    product: i.productId, // Product ObjectId
-    name: i.name,         // Required by backend
-    price: i.discountPrice != null && Number(i.discountPrice) > 0 && Number(i.discountPrice) < Number(i.price)
-      ? Number(i.discountPrice)
-      : Number(i.price),  // Required by backend
-    quantity: Number(i.quantity),
-    image: i.image || "",
-  })),
-  shippingAddress: {
-    fullName: form.fullName,
-    phone: form.phone,
-    addressLine1: form.addressLine1,
-    addressLine2: form.whatsapp ? `WhatsApp: ${form.whatsapp}` : "",
-    city: form.city,
-    state: form.state,
-    postalCode: form.postalCode,
-    country: "Pakistan",
-  },
-  paymentMethod: "cash on delivery",
-  subtotal: Number(subtotal),
-  shipping: Number(shipping),
-  discount: 0,
-};
+      const payload = {
+        items: items.map((i) => ({
+          product: i.productId,
+          name: i.name,
+          price:
+            i.discountPrice != null &&
+            Number(i.discountPrice) > 0 &&
+            Number(i.discountPrice) < Number(i.price)
+              ? Number(i.discountPrice)
+              : Number(i.price),
+          quantity: Number(i.quantity),
+          image: i.image || "",
+        })),
+        shippingAddress: {
+          fullName: form.fullName,
+          phone: form.phone,
+          addressLine1: form.addressLine1,
+          addressLine2: form.whatsapp ? `WhatsApp: ${form.whatsapp}` : "",
+          city: form.city,
+          state: form.state,
+          postalCode: form.postalCode,
+          country: "Pakistan",
+        },
+        paymentMethod: "cash on delivery",
+        subtotal: Number(subtotal),
+        shipping: Number(shipping),
+        discount: 0,
+      };
 
       const res = await createOrder(payload, token);
       const order = res.data || res.order || res;
       setOrderPlaced(true);
       clearCart();
       router.push(`/account/orders`);
-      const orderId = order._id || order.id || "";
     } catch (err) {
       console.error(err);
       setError(err.message || "Failed to place order. Please try again.");
@@ -230,7 +222,7 @@ const payload = {
                 />
               </div>
 
-              {/* Delivery Address / House No. */}
+              {/* Address */}
               <div className="sm:col-span-2">
                 <label htmlFor="addressLine1" className="block text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
                   House No. & Street Address <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
@@ -246,7 +238,7 @@ const payload = {
                 />
               </div>
 
-              {/* Province / State Select */}
+              {/* Province */}
               <div>
                 <label htmlFor="state" className="block text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
                   Province <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
@@ -267,23 +259,22 @@ const payload = {
                 </select>
               </div>
 
-              {/* City Select */}
-              {/* City Text Input Field */}
-<div>
-  <label htmlFor="city" className="block text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
-    City <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
-  </label>
-  <input
-    id="city"
-    name="city"
-    type="text"
-    value={form.city}
-    onChange={handleChange}
-    placeholder="Enter your city name"
-    required
-    className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
-  />
-</div>
+              {/* City */}
+              <div>
+                <label htmlFor="city" className="block text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
+                  City <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
+                </label>
+                <input
+                  id="city"
+                  name="city"
+                  type="text"
+                  value={form.city}
+                  onChange={handleChange}
+                  placeholder="Enter your city name"
+                  required
+                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
+                />
+              </div>
 
               {/* Postal Code */}
               <div>
@@ -300,7 +291,7 @@ const payload = {
                 />
               </div>
 
-              {/* Country (Read-only) */}
+              {/* Country */}
               <div>
                 <label className="block text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
                   Country

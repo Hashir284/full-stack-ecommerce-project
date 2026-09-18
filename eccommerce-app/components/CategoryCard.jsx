@@ -1,9 +1,16 @@
 import Link from "next/link";
 
 export default function CategoryCard({ category }) {
-  const title = category.name || category.title || "Category";
-  const imageSrc = category.image || category.imageUrl || "/placeholder.jpg";
-  const slug = category.slug || category._id;
+  // Safe Fallbacks for Title and Image
+  const title = category?.name || category?.title || "Category";
+  const imageSrc = category?.image || category?.imageUrl || "/placeholder.jpg";
+
+  // Fix: undefined bug handle kiya hai (slug -> _id -> category name slugified)
+  const slug =
+    category?.slug ||
+    category?._id ||
+    category?.id ||
+    encodeURIComponent(title.toLowerCase().trim().replace(/\s+/g, "-"));
 
   return (
     <Link
@@ -27,7 +34,7 @@ export default function CategoryCard({ category }) {
         <h2 className="text-lg font-bold text-white transition-colors group-hover:text-brand-primary">
           {title}
         </h2>
-        {category.itemCount !== undefined && (
+        {category?.itemCount !== undefined && (
           <p className="text-xs font-medium text-text-sub mt-0.5">
             {category.itemCount} Products
           </p>

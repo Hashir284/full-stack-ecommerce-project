@@ -35,7 +35,7 @@ export default function WishlistPage() {
   ).filter((p) => p && p._id);
 
   return (
-    <div className="container mx-auto px-4 md:pt-6.5 py-8 md:py-12">
+    <div className="container mx-auto px-4 md:pt-6 py-8 md:py-12">
       
       {products.length === 0 ? (
         <EmptyState
