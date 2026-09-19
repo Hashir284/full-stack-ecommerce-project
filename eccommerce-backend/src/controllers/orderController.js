@@ -30,11 +30,16 @@ export const createOrder = asyncHandler(async (req, res) => {
   try {
     // 1. Stock check + decrease (atomic)
     for (const item of items) {
-      const productId = typeof item.product === "object" ? item.product._id : item.product;
+      const productId = typeof item.product === "object"
+        ? item.product?._id
+        : item.product;
       const quantity = Number(item.quantity);
 
-      if (!productId || quantity < 1) {
-        throw new Error("Invalid product or quantity");
+      if (!productId) {
+        throw new Error("Product ID is missing in order items");
+      }
+      if (!quantity || quantity < 1) {
+        throw new Error("Invalid quantity");
       }
 
       const updatedProduct = await Product.findOneAndUpdate(
@@ -130,7 +135,7 @@ export const updateMyOrder = asyncHandler(async (req, res) => {
   return success(res, 200, "Order updated successfully", order);
 });
 
-// @desc    Cancel/Delete order + Restore stock
+// @desc    Cancel/Delete order + Restore stock (only if not already Cancelled)
 // @route   DELETE /api/orders/:id
 // @access  Private (User / Admin)
 export const deleteOrder = asyncHandler(async (req, res) => {
@@ -150,18 +155,23 @@ export const deleteOrder = asyncHandler(async (req, res) => {
     return failure(res, 400, "Cannot cancel an order that is already shipped or delivered");
   }
 
-  // Restore stock
-  for (const item of order.items) {
-    if (item.product) {
-      await Product.findByIdAndUpdate(item.product, {
-        $inc: { stock: item.quantity },
-      });
+  // ========== STOCK RESTORE (sirf tab jab pehle se Cancelled na ho) ==========
+  if (order.orderStatus !== "Cancelled") {
+    for (const item of order.items) {
+      const productId = typeof item.product === "object" ? item.product?._id : item.product;
+
+      if (productId && item.quantity > 0) {
+        await Product.findByIdAndUpdate(productId, {
+          $inc: { stock: Number(item.quantity) },
+        });
+      }
     }
   }
+  // ========================================================================
 
   await order.deleteOne();
 
-  return success(res, 200, "Order cancelled/deleted successfully");
+  return success(res, 200, "Order deleted successfully. Stock restored (if needed).");
 });
 
 // @desc    List orders - Admin
@@ -249,8 +259,25 @@ export const updateOrderStatus = asyncHandler(async (req, res) => {
   const order = await Order.findById(req.params.id);
   if (!order) return failure(res, 404, "Order not found");
 
+  const previousStatus = order.orderStatus;
+
+  // Status update
   if (orderStatus) order.orderStatus = orderStatus;
   if (paymentStatus) order.paymentStatus = paymentStatus;
+
+  // ========== STOCK RESTORE when status becomes Cancelled ==========
+  if (orderStatus === "Cancelled" && previousStatus !== "Cancelled") {
+    for (const item of order.items) {
+      const productId = typeof item.product === "object" ? item.product?._id : item.product;
+
+      if (productId && item.quantity > 0) {
+        await Product.findByIdAndUpdate(productId, {
+          $inc: { stock: Number(item.quantity) },
+        });
+      }
+    }
+  }
+  // ================================================================
 
   await order.save();
 
