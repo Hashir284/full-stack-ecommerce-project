@@ -1,18 +1,20 @@
+import mongoose from "mongoose";
 import Order from "../models/Order.js";
 import User from "../models/User.js";
+import Product from "../models/Product.js";
 import { success, failure } from "../utils/apiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
 const VALID_ORDER_STATUSES = ["Pending", "Processing", "Shipped", "Delivered", "Cancelled"];
 
-// Helper function: Check if order is within 24 hours of creation
+// Helper: Check if order is within 24 hours
 const isWithin24Hours = (createdAt) => {
   const timeDifference = Date.now() - new Date(createdAt).getTime();
   const hoursDifference = timeDifference / (1000 * 60 * 60);
   return hoursDifference <= 24;
 };
 
-// @desc    Create a new order (Customer)
+// @desc    Create a new order & reduce product stock
 // @route   POST /api/orders
 // @access  Private (User)
 export const createOrder = asyncHandler(async (req, res) => {
@@ -22,24 +24,69 @@ export const createOrder = asyncHandler(async (req, res) => {
     return failure(res, 400, "Order must contain at least one item");
   }
 
-  // Calculate total with shipping fee
-  const shippingFee = Number(shipping) || 0;
-  const calculatedSubtotal = Number(subtotal) || 0;
-  const calculatedDiscount = Number(discount) || 0;
-  const total = calculatedSubtotal + shippingFee - calculatedDiscount;
+  const session = await mongoose.startSession();
+  session.startTransaction();
 
-  const order = await Order.create({
-    user: req.user._id,
-    items,
-    shippingAddress,
-    paymentMethod,
-    subtotal: calculatedSubtotal,
-    discount: calculatedDiscount,
-    shipping: shippingFee, // Shipping price included
-    total,
-  });
+  try {
+    // 1. Stock check + decrease (atomic)
+    for (const item of items) {
+      const productId = typeof item.product === "object" ? item.product._id : item.product;
+      const quantity = Number(item.quantity);
 
-  return success(res, 201, "Order placed successfully", order);
+      if (!productId || quantity < 1) {
+        throw new Error("Invalid product or quantity");
+      }
+
+      const updatedProduct = await Product.findOneAndUpdate(
+        {
+          _id: productId,
+          stock: { $gte: quantity }, // sirf tab update jab stock enough ho
+        },
+        {
+          $inc: { stock: -quantity },
+        },
+        {
+          new: true,
+          session,
+        }
+      );
+
+      if (!updatedProduct) {
+        throw new Error(`Product out of stock or not found (ID: ${productId})`);
+      }
+    }
+
+    // 2. Calculate totals
+    const shippingFee = Number(shipping) || 0;
+    const calculatedSubtotal = Number(subtotal) || 0;
+    const calculatedDiscount = Number(discount) || 0;
+    const total = calculatedSubtotal + shippingFee - calculatedDiscount;
+
+    // 3. Create order
+    const [order] = await Order.create(
+      [
+        {
+          user: req.user._id,
+          items,
+          shippingAddress,
+          paymentMethod: paymentMethod || "cash on delivery",
+          subtotal: calculatedSubtotal,
+          discount: calculatedDiscount,
+          shipping: shippingFee,
+          total,
+        },
+      ],
+      { session }
+    );
+
+    await session.commitTransaction();
+    return success(res, 201, "Order placed successfully", order);
+  } catch (error) {
+    await session.abortTransaction();
+    return failure(res, 400, error.message || "Order failed due to stock issue");
+  } finally {
+    session.endSession();
+  }
 });
 
 // @desc    Get logged-in user's orders
@@ -58,29 +105,24 @@ export const updateMyOrder = asyncHandler(async (req, res) => {
 
   if (!order) return failure(res, 404, "Order not found");
 
-  // Check ownership (Admin skip kar sakta hai)
   if (order.user.toString() !== req.user._id.toString() && req.user.role !== "admin") {
     return failure(res, 403, "You are not authorized to edit this order");
   }
 
-  // Check 24-hour limit for non-admins
   if (req.user.role !== "admin" && !isWithin24Hours(order.createdAt)) {
     return failure(res, 400, "Order cannot be edited after 24 hours of placement");
   }
 
-  // Shipped / Delivered order edit nahi ho sakta
   if (["Shipped", "Delivered", "Cancelled"].includes(order.orderStatus)) {
     return failure(res, 400, `Cannot edit order when it is already ${order.orderStatus}`);
   }
 
-  // Updates allowed: items, shippingAddress, shipping charges calculation
   if (req.body.shippingAddress) order.shippingAddress = req.body.shippingAddress;
   if (req.body.items) order.items = req.body.items;
   if (req.body.shipping !== undefined) order.shipping = req.body.shipping;
   if (req.body.subtotal !== undefined) order.subtotal = req.body.subtotal;
   if (req.body.discount !== undefined) order.discount = req.body.discount;
 
-  // Recalculate Total
   order.total = order.subtotal + order.shipping - order.discount;
 
   await order.save();
@@ -88,7 +130,7 @@ export const updateMyOrder = asyncHandler(async (req, res) => {
   return success(res, 200, "Order updated successfully", order);
 });
 
-// @desc    Cancel/Delete order (User - within 24 hours)
+// @desc    Cancel/Delete order + Restore stock
 // @route   DELETE /api/orders/:id
 // @access  Private (User / Admin)
 export const deleteOrder = asyncHandler(async (req, res) => {
@@ -96,19 +138,25 @@ export const deleteOrder = asyncHandler(async (req, res) => {
 
   if (!order) return failure(res, 404, "Order not found");
 
-  // Check ownership
   if (order.user.toString() !== req.user._id.toString() && req.user.role !== "admin") {
     return failure(res, 403, "You do not have permission to delete this order");
   }
 
-  // Check 24-hour window for normal users
   if (req.user.role !== "admin" && !isWithin24Hours(order.createdAt)) {
     return failure(res, 400, "Order cannot be deleted or cancelled after 24 hours");
   }
 
-  // Prevent deleting already shipped/delivered orders
   if (req.user.role !== "admin" && ["Shipped", "Delivered"].includes(order.orderStatus)) {
     return failure(res, 400, "Cannot cancel an order that is already shipped or delivered");
+  }
+
+  // Restore stock
+  for (const item of order.items) {
+    if (item.product) {
+      await Product.findByIdAndUpdate(item.product, {
+        $inc: { stock: item.quantity },
+      });
+    }
   }
 
   await order.deleteOne();
@@ -116,7 +164,7 @@ export const deleteOrder = asyncHandler(async (req, res) => {
   return success(res, 200, "Order cancelled/deleted successfully");
 });
 
-// @desc    List orders (paginated, searchable, filterable) - Admin
+// @desc    List orders - Admin
 // @route   GET /api/orders
 // @access  Private (Admin)
 export const getOrders = asyncHandler(async (req, res) => {
@@ -181,7 +229,6 @@ export const getOrder = asyncHandler(async (req, res) => {
 
   if (!order) return failure(res, 404, "Order not found");
 
-  // User tabhi dekh sakta hai agar uska apna order ho ya wo admin ho
   if (order.user._id.toString() !== req.user._id.toString() && req.user.role !== "admin") {
     return failure(res, 403, "Not authorized to view this order");
   }
@@ -189,7 +236,7 @@ export const getOrder = asyncHandler(async (req, res) => {
   return success(res, 200, "Order fetched successfully", order);
 });
 
-// @desc    Update order status (Admin side)
+// @desc    Update order status (Admin)
 // @route   PUT /api/orders/:id/status
 // @access  Private (Admin)
 export const updateOrderStatus = asyncHandler(async (req, res) => {

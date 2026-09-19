@@ -65,14 +65,14 @@ export default function OrdersPage() {
             <span className="text-2xl shrink-0 leading-none">⚠️</span>
             <div className="text-base leading-relaxed">
               <p className="font-extrabold text-lg mb-1 text-[var(--color-content-main)] dark:text-[var(--color-brand-primary)]">
-                Order Modification Policy
+                Order Cancellation Policy
               </p>
               <p className="font-bold text-[var(--color-content-main)] dark:text-[var(--color-text-white)]">
-                You can modify or cancel your order only within{" "}
+                You can cancel your order only within{" "}
                 <strong className="font-black underline decoration-[var(--color-brand-hover)] decoration-2 text-[var(--color-content-main)] dark:text-[var(--color-brand-light)]">
                   24 hours
                 </strong>{" "}
-                of placing it. After 24 hours, modifications will no longer be available.
+                of placing it. After 24 hours, cancellations will no longer be available.
               </p>
               <p className="mt-2 font-bold text-[var(--color-content-main)] dark:text-[var(--color-text-white)]">
                 If you face an urgent issue after this period, please reach out to us via our{" "}

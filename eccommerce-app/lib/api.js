@@ -1,4 +1,4 @@
-const API_URL = process.env.myapi || "https://mughaleccomercestorebackendapi.vercel.app/api";
+const API_URL = process.env.myapi || "http://localhost:4000/api";
 
 /**
  * Centralized API client
@@ -129,14 +129,6 @@ export async function getOrders(token) {
 
 export async function getOrder(id, token) {
   return request(`/orders/${id}`, { token });
-}
-
-export async function updateOrder(id, payload, token) {
-  return request(`/orders/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(payload),
-    token,
-  });
 }
 
 export async function cancelOrder(id, token) {

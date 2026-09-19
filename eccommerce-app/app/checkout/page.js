@@ -120,33 +120,40 @@ export default function CheckoutPage() {
     setSubmitting(true);
     try {
       const payload = {
-        items: items.map((i) => ({
-          product: i.productId,
-          name: i.name,
-          price:
-            i.discountPrice != null &&
-            Number(i.discountPrice) > 0 &&
-            Number(i.discountPrice) < Number(i.price)
-              ? Number(i.discountPrice)
-              : Number(i.price),
-          quantity: Number(i.quantity),
-          image: i.image || "",
-        })),
-        shippingAddress: {
-          fullName: form.fullName,
-          phone: form.phone,
-          addressLine1: form.addressLine1,
-          addressLine2: form.whatsapp ? `WhatsApp: ${form.whatsapp}` : "",
-          city: form.city,
-          state: form.state,
-          postalCode: form.postalCode,
-          country: "Pakistan",
-        },
-        paymentMethod: "cash on delivery",
-        subtotal: Number(subtotal),
-        shipping: Number(shipping),
-        discount: 0,
-      };
+  items: items.map((i) => {
+    // Debug ke liye (temporary)
+    console.log("Cart Item:", i);
+
+    const productId = i.productId || i._id || i.id || i.product;
+
+    return {
+      product: productId,
+      name: i.name,
+      price:
+        i.discountPrice != null &&
+        Number(i.discountPrice) > 0 &&
+        Number(i.discountPrice) < Number(i.price)
+          ? Number(i.discountPrice)
+          : Number(i.price),
+      quantity: Number(i.quantity) || 1,
+      image: i.image || i.images?.[0] || "",
+    };
+  }),
+  shippingAddress: {
+    fullName: form.fullName,
+    phone: form.phone,
+    addressLine1: form.addressLine1,
+    addressLine2: form.whatsapp ? `WhatsApp: ${form.whatsapp}` : "",
+    city: finalCity || form.city,          // ← finalCity use karo
+    state: form.state,
+    postalCode: form.postalCode,
+    country: "Pakistan",
+  },
+  paymentMethod: "cash on delivery",
+  subtotal: Number(subtotal),
+  shipping: Number(shipping),
+  discount: 0,
+};
 
       const res = await createOrder(payload, token);
       const order = res.data || res.order || res;
