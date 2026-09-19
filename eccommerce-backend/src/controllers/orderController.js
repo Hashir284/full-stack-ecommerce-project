@@ -265,11 +265,12 @@ export const updateOrderStatus = asyncHandler(async (req, res) => {
   if (orderStatus) order.orderStatus = orderStatus;
   if (paymentStatus) order.paymentStatus = paymentStatus;
 
-  // ========== STOCK RESTORE when status becomes Cancelled ==========
+  // ========== STOCK LOGIC ==========
+
+  // 1. Pending/Processing/Shipped/Delivered → Cancelled  =  stock RESTORE (+)
   if (orderStatus === "Cancelled" && previousStatus !== "Cancelled") {
     for (const item of order.items) {
       const productId = typeof item.product === "object" ? item.product?._id : item.product;
-
       if (productId && item.quantity > 0) {
         await Product.findByIdAndUpdate(productId, {
           $inc: { stock: Number(item.quantity) },
@@ -277,7 +278,43 @@ export const updateOrderStatus = asyncHandler(async (req, res) => {
       }
     }
   }
-  // ================================================================
+
+  // 2. Cancelled → Pending / Processing / Shipped / Delivered  =  stock DEDUCT (-)
+  if (
+    previousStatus === "Cancelled" &&
+    orderStatus &&
+    orderStatus !== "Cancelled"
+  ) {
+    for (const item of order.items) {
+      const productId = typeof item.product === "object" ? item.product?._id : item.product;
+      const quantity = Number(item.quantity);
+
+      if (productId && quantity > 0) {
+        const updatedProduct = await Product.findOneAndUpdate(
+          {
+            _id: productId,
+            stock: { $gte: quantity }, // enough stock ho tabhi
+          },
+          {
+            $inc: { stock: -quantity },
+          },
+          { new: true }
+        );
+
+        if (!updatedProduct) {
+          // stock kam hai to status change mat karo
+          order.orderStatus = previousStatus; // rollback
+          return failure(
+            res,
+            400,
+            `Not enough stock to reactivate order (Product ID: ${productId})`
+          );
+        }
+      }
+    }
+  }
+
+  // =================================
 
   await order.save();
 
