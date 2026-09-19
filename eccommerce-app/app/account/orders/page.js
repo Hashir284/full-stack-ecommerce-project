@@ -60,32 +60,6 @@ export default function OrdersPage() {
         />
       ) : (
         <>
-          {/* Order Modification Warning Banner */}
-          <div className="mb-6 flex items-start gap-3.5 rounded-xl border-2 border-[var(--color-brand-primary)] bg-[var(--color-brand-soft)] p-4 sm:p-5 text-[var(--color-content-main)] dark:bg-[var(--color-surface-dark)] dark:border-[var(--color-brand-primary)] dark:text-[var(--color-text-white)] shadow-sm">
-            <span className="text-2xl shrink-0 leading-none">⚠️</span>
-            <div className="text-base leading-relaxed">
-              <p className="font-extrabold text-lg mb-1 text-[var(--color-content-main)] dark:text-[var(--color-brand-primary)]">
-                Order Cancellation Policy
-              </p>
-              <p className="font-bold text-[var(--color-content-main)] dark:text-[var(--color-text-white)]">
-                You can cancel your order only within{" "}
-                <strong className="font-black underline decoration-[var(--color-brand-hover)] decoration-2 text-[var(--color-content-main)] dark:text-[var(--color-brand-light)]">
-                  24 hours
-                </strong>{" "}
-                of placing it. After 24 hours, cancellations will no longer be available.
-              </p>
-              <p className="mt-2 font-bold text-[var(--color-content-main)] dark:text-[var(--color-text-white)]">
-                If you face an urgent issue after this period, please reach out to us via our{" "}
-                <Link 
-                  href="/contact" 
-                  className="font-black underline decoration-2 text-[var(--color-brand-hover)] dark:text-[var(--color-brand-primary)] hover:text-[var(--color-brand-primary)] dark:hover:text-[var(--color-brand-light)]"
-                >
-                  Contact Us
-                </Link>{" "}
-                page to describe your issue.
-              </p>
-            </div>
-          </div>
 
           <div className="space-y-4">
             {orders.map((order) => {
