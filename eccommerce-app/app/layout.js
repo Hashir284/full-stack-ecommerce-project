@@ -3,6 +3,7 @@ import Providers from "@/components/Providers";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import { Toaster } from "react-hot-toast";
 
 export const metadata = {
   title: {
@@ -30,6 +31,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-surface-base text-content-main font-sans">
+        <Toaster position="top-right" reverseOrder={false} />
         <Providers>
           <Header />
           <main className="flex-1 pb-16 lg:pb-0">{children}</main>
