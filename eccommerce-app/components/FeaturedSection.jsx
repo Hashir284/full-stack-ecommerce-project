@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/contexts/CartContext";
 import { useWishlist } from "@/contexts/WishlistContext";
@@ -156,15 +156,20 @@ export function ProductCard({ product }) {
   );
 }
 
+// ........ ProductCard bilkul same rehne do (koi change nahi) ........
+
 export default function FeaturedSection({ featured = [], onAddToCart }) {
   const scrollContainerRef = useRef(null);
 
-  const randomProducts = useMemo(() => {
-    if (!featured || featured.length === 0) return [];
-    return [...featured].sort(() => Math.random() - 0.5);
+  // ✅ Hydration-safe random
+  const [products, setProducts] = useState(featured || []);
+
+  useEffect(() => {
+    if (featured?.length) {
+      setProducts([...featured].sort(() => Math.random() - 0.5));
+    }
   }, [featured]);
 
-  // Scroll handler function
   const scroll = (direction) => {
     if (scrollContainerRef.current) {
       const scrollAmount = scrollContainerRef.current.clientWidth * 0.75;
@@ -179,7 +184,7 @@ export default function FeaturedSection({ featured = [], onAddToCart }) {
     <section className="bg-[var(--color-surface-dark,#0B0B0B)] py-16 md:py-20 text-[var(--color-text-white)] border-t border-[var(--color-border-dark)]">
       <div className="container mx-auto px-4">
         
-        {/* Header Section */}
+        {/* Header Section — same UI */}
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-primary)]">
@@ -193,7 +198,6 @@ export default function FeaturedSection({ featured = [], onAddToCart }) {
           </div>
 
           <div className="flex items-center gap-4">
-            {/* View All Link */}
             <Link
               href="/shop"
               className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-brand-primary)] transition-all"
@@ -204,8 +208,7 @@ export default function FeaturedSection({ featured = [], onAddToCart }) {
               <span className="text-base transition-transform group-hover:translate-x-1">→</span>
             </Link>
 
-            {/* Carousel Navigation Buttons */}
-            {randomProducts.length > 0 && (
+            {products.length > 0 && (
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -233,21 +236,17 @@ export default function FeaturedSection({ featured = [], onAddToCart }) {
           </div>
         </div>
 
-        {/* Scrollable Products Carousel Grid */}
-        {randomProducts.length > 0 ? (
+        {products.length > 0 ? (
           <div
             ref={scrollContainerRef}
             className="flex gap-3 sm:gap-4 overflow-x-auto scroll-smooth pb-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           >
-            {randomProducts.map((p) => (
+            {products.map((p) => (
               <div
                 key={p._id || p.id}
                 className="w-[calc(50%-6px)] flex-shrink-0 sm:w-[calc(33.333%-11px)] md:w-[calc(25%-12px)] lg:w-[calc(16.666%-14px)]"
               >
-                <ProductCard
-                  product={p}
-                  onAddToCart={onAddToCart}
-                />
+                <ProductCard product={p} onAddToCart={onAddToCart} />
               </div>
             ))}
           </div>
@@ -256,7 +255,6 @@ export default function FeaturedSection({ featured = [], onAddToCart }) {
             Products will appear here once available from the store.
           </p>
         )}
-
       </div>
     </section>
   );

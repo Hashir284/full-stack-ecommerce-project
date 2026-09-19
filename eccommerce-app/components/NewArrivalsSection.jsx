@@ -1,16 +1,19 @@
 'use client';
 
-import { useRef, useMemo } from "react";
+import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { ProductCard } from "./FeaturedSection";
 
 export default function NewArrivalsSection({ newArrivals = [] }) {
   const scrollContainerRef = useRef(null);
 
-  // Math.random Shuffle Logic
-  const randomizedArrivals = useMemo(() => {
-    if (!newArrivals || newArrivals.length === 0) return [];
-    return [...newArrivals].sort(() => Math.random() - 0.5);
+  // ✅ Hydration-safe random
+  const [products, setProducts] = useState(newArrivals || []);
+
+  useEffect(() => {
+    if (newArrivals?.length) {
+      setProducts([...newArrivals].sort(() => Math.random() - 0.5));
+    }
   }, [newArrivals]);
 
   const scroll = (direction) => {
@@ -27,7 +30,6 @@ export default function NewArrivalsSection({ newArrivals = [] }) {
     <section className="bg-[var(--color-surface-dark,#0B0B0B)] py-16 md:py-20 text-[var(--color-text-white)] border-t border-[var(--color-border-dark)]">
       <div className="container mx-auto px-4">
         
-        {/* Header Section */}
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-primary)]">
@@ -41,7 +43,6 @@ export default function NewArrivalsSection({ newArrivals = [] }) {
           </div>
 
           <div className="flex items-center gap-4">
-            {/* View All Link */}
             <Link
               href="/shop"
               className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-brand-primary)] transition-all"
@@ -52,8 +53,7 @@ export default function NewArrivalsSection({ newArrivals = [] }) {
               <span className="text-base transition-transform group-hover:translate-x-1">→</span>
             </Link>
 
-            {/* Carousel Navigation Buttons */}
-            {randomizedArrivals.length > 0 && (
+            {products.length > 0 && (
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -81,13 +81,12 @@ export default function NewArrivalsSection({ newArrivals = [] }) {
           </div>
         </div>
 
-        {/* Scrollable Products Carousel Grid */}
-        {randomizedArrivals.length > 0 ? (
+        {products.length > 0 ? (
           <div
             ref={scrollContainerRef}
             className="flex gap-3 sm:gap-4 overflow-x-auto scroll-smooth pb-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           >
-            {randomizedArrivals.map((p) => (
+            {products.map((p) => (
               <div
                 key={`new-${p._id || p.id}`}
                 className="w-[calc(50%-6px)] flex-shrink-0 sm:w-[calc(33.333%-11px)] md:w-[calc(25%-12px)] lg:w-[calc(16.666%-14px)]"
@@ -101,7 +100,6 @@ export default function NewArrivalsSection({ newArrivals = [] }) {
             New products will appear here once available from the store.
           </p>
         )}
-
       </div>
     </section>
   );

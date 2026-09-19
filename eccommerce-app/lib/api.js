@@ -1,4 +1,4 @@
-const API_URL = process.env.myapi || "http://localhost:4000/api";
+const API_URL = process.env.NEXT_PUBLIC_MYAPI
 
 /**
  * Centralized API client
