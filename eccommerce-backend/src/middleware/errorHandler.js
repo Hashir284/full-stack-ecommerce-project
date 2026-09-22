@@ -2,10 +2,6 @@
 // a consistent { success, message } shape.
 
 export const notFound = (req, res, next) => {
-  if(req.originalUrl == '/favicon.ico') {
-    res.status(204).end()
-    return
-  }
   res.status(404);
   next(new Error(`Route not found - ${req.originalUrl}`));
 };

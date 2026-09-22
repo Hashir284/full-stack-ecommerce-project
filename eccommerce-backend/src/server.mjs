@@ -19,14 +19,14 @@ const app = express();
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
   .split(",")
   .map((origin) => origin.trim());
-  
+
 app.use(
   cors(
-    //   {
-      //   origin: (origin, callback) => {
-        //     if (!origin || allowedOrigins.includes(origin)) {
-          //       callback(null, true);
-          //     } else {
+  //   {
+  //   origin: (origin, callback) => {
+  //     if (!origin || allowedOrigins.includes(origin)) {
+  //       callback(null, true);
+  //     } else {
   //       callback(new Error("Not allowed by CORS"));
   //     }
   //   },
@@ -38,7 +38,6 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // --- Health check ---
-app.get("/favicon.ico", (req, res) => res.status(204).end());
 app.get("/api/health", (req, res) => {
   res.status(200).json({ success: true, message: "API is running" });
 });
@@ -50,7 +49,6 @@ app.get("/", (req, res) => {
 });
 
 // --- Routes ---
-// Ignore favicon requests to avoid cluttering error logs
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/orders", orderRoutes);
