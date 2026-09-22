@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { login as apiLogin, register as apiRegister, getMe } from "@/lib/api";
-
+import { googleLogin as googleLoginApi } from "@/services/api"; // Apne path ke mutabiq adjust karein
 const AuthContext = createContext(null);
 
 const TOKEN_KEY = "mughal_token";
@@ -21,6 +21,17 @@ export function AuthProvider({ children }) {
       localStorage.removeItem(USER_KEY);
     }
   }, []);
+
+  const googleLoginHandler = async (idToken) => {
+  const res = await googleLoginApi(idToken);
+  // Pehle se chalne wali login token/user save ki logic yahan rakhein:
+  if (res.data?.token) {
+    localStorage.setItem("token", res.data.token);
+    setUser(res.data.user);
+    setIsAuthenticated(true);
+  }
+  return res;
+};
 
   const persistAuth = useCallback((newToken, newUser) => {
     setToken(newToken);

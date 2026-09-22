@@ -3,6 +3,78 @@ import generateToken from "../utils/generateToken.js";
 import { success, failure } from "../utils/apiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
+import { OAuth2Client } from "google-auth-library";
+
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+// @desc    Google OAuth Login / Signup
+// @route   POST /api/auth/google
+// @access  Public
+export const googleLogin = asyncHandler(async (req, res) => {
+  const { idToken } = req.body;
+
+  if (!idToken) {
+    return failure(res, 400, "Google ID Token is required");
+  }
+
+  // 1. Google Token verify karein
+  let ticket;
+  try {
+    ticket = await client.verifyIdToken({
+      idToken,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+  } catch (err) {
+    return failure(res, 401, "Invalid Google Token");
+  }
+
+  const { email, name, picture, email_verified } = ticket.getPayload();
+
+  if (!email_verified) {
+    return failure(res, 400, "Google email is not verified");
+  }
+
+  // 2. User ko find karein ya naya account banayein
+  let user = await User.findOne({ email: email.toLowerCase() });
+
+  if (user) {
+    if (!user.isActive) {
+      return failure(res, 403, "This account has been deactivated");
+    }
+  } else {
+    // Naya user create karein agar database mein nahi milta
+    const randomPassword = Math.random().toString(36).slice(-10) + Math.random().toString(36).slice(-10);
+    
+    user = await User.create({
+      name,
+      email: email.toLowerCase(),
+      avatar: picture,
+      password: randomPassword,
+      role: "admin", // Ya "user" jo bhi aapka default role ho
+      isActive: true,
+    });
+  }
+
+  // Admin access control Check (jaise aapke normal login mein hai)
+  if (user.role !== "admin") {
+    return failure(res, 403, "Only admin accounts can access this dashboard");
+  }
+
+  // 3. JWT Token generate karke response dein
+  const token = generateToken(user._id);
+
+  return success(res, 200, "Google login successful", {
+    token,
+    user: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      avatar: user.avatar,
+    },
+  });
+});
+
 // @desc    Login admin/user
 // @route   POST /api/auth/login
 // @access  Public

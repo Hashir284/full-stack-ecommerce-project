@@ -30,12 +30,14 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-surface-base text-content-main font-sans">
+        <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}>
         <Providers>
           <Header />
           <main className="flex-1 pb-16 lg:pb-0">{children}</main>
           <Footer />
           <MobileBottomNav />
         </Providers>
+        </GoogleOAuthProvider>
       </body>
     </html>
   );

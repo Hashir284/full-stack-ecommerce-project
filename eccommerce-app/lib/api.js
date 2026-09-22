@@ -1,5 +1,32 @@
 const API_URL = process.env.NEXT_PUBLIC_MYAPI
 
+// ─── Auth ───────────────────────────────────────────────
+export async function register({ name, email, password }) {
+  return request("/shop/auth/register", {
+    method: "POST",
+    body: JSON.stringify({ name, email, password }),
+  });
+}
+
+export async function login({ email, password }) {
+  return request("/shop/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+// 👇 Ye naya function add karein
+export async function googleLogin(idToken) {
+  return request("/api/auth/google", {
+    method: "POST",
+    body: JSON.stringify({ idToken }),
+  });
+}
+
+export async function getMe(token) {
+  return request("/shop/auth/me", { token });
+}
+
 /**
  * Centralized API client
  */
