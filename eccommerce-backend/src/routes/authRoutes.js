@@ -1,18 +1,24 @@
 import express from "express";
 import {
   login,
-  googleLogin, // <-- Naya import
+  googleLogin,
+  forgotPassword, // <-- Added
+  resetPassword,  // <-- Added
   getMe,
   logout,
   updateProfile,
-  changePassword,
+  changePassword,register
 } from "../controllers/authController.js";
 import { protect } from "../middleware/auth.js";
 
 const router = express.Router();
 
 router.post("/login", login);
-router.post("/google", googleLogin); // <-- Google OAuth Route
+router.post("/register", register);
+router.post("/google", googleLogin);
+router.post("/forgot-password", forgotPassword); // <-- Added route
+router.post("/reset-password", resetPassword);   // <-- Added route
+
 router.get("/me", protect, getMe);
 router.post("/logout", protect, logout);
 router.put("/profile", protect, updateProfile);

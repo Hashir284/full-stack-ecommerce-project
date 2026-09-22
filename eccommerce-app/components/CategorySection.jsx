@@ -61,7 +61,7 @@ function CategoryCard({ category }) {
               fill
               unoptimized
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
-              className="object-cover transition-transform duration-500 "
+              className="object-cover transition-transform duration-500"
             />
           ) : (
             <div className="flex h-full items-center justify-center text-2xl font-bold text-[var(--color-content-muted)]">
@@ -76,9 +76,9 @@ function CategoryCard({ category }) {
         {name}
       </h3>
 
-      {/* Shop Now Link */}
-      <span className="mt-0.5 inline-flex font-bold items-center gap-1 text-xs font-semibold text-[#D4AF37] transition-colors ">
-        Shop Now <span className="text-sm text-[#D4AF37]">→</span>
+      {/* Shop Now Link with #D4AF37 Border & White text on hover */}
+      <span className="mt-2 inline-flex items-center gap-1 rounded-full border border-[#D4AF37] px-3 py-1 text-xs font-semibold text-[#D4AF37] transition-all duration-300 group-hover:bg-[#D4AF37] group-hover:text-white">
+        Shop Now <span className="text-sm">→</span>
       </span>
     </Link>
   );

@@ -1,8 +1,8 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
-import { login as apiLogin, register as apiRegister, getMe } from "@/lib/api";
-import { googleLogin as googleLoginApi } from "@/services/api"; // Apne path ke mutabiq adjust karein
+import { login as apiLogin, register as apiRegister, getMe, googleLogin as googleLoginApi } from "@/lib/api";
+
 const AuthContext = createContext(null);
 
 const TOKEN_KEY = "mughal_token";
@@ -22,17 +22,6 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const googleLoginHandler = async (idToken) => {
-  const res = await googleLoginApi(idToken);
-  // Pehle se chalne wali login token/user save ki logic yahan rakhein:
-  if (res.data?.token) {
-    localStorage.setItem("token", res.data.token);
-    setUser(res.data.user);
-    setIsAuthenticated(true);
-  }
-  return res;
-};
-
   const persistAuth = useCallback((newToken, newUser) => {
     setToken(newToken);
     setUser(newUser);
@@ -41,6 +30,29 @@ export function AuthProvider({ children }) {
       localStorage.setItem(USER_KEY, JSON.stringify(newUser));
     }
   }, []);
+
+  // Google Login Handler
+  const googleLogin = async (idToken) => {
+    const res = await googleLoginApi(idToken);
+    const t = res.data?.token || res.token;
+    const u = res.data?.user || res.user;
+
+    if (!t) throw new Error(res.message || "Google login failed");
+
+    persistAuth(t, u);
+
+    // Full profile fetch karein agar available ho
+    try {
+      const me = await getMe(t);
+      const full = me.data || me;
+      setUser(full);
+      localStorage.setItem(USER_KEY, JSON.stringify(full));
+    } catch {
+      /* Keep basic user */
+    }
+
+    return { token: t, user: u };
+  };
 
   useEffect(() => {
     async function init() {
@@ -72,7 +84,7 @@ export function AuthProvider({ children }) {
     const u = res.data?.user || res.user;
     if (!t) throw new Error(res.message || "Login failed");
     persistAuth(t, u);
-    // Refresh full profile
+
     try {
       const me = await getMe(t);
       const full = me.data || me;
@@ -118,6 +130,7 @@ export function AuthProvider({ children }) {
         isAuthenticated: !!user && !!token,
         login,
         register,
+        googleLogin, // <-- Ab ye value prop mein pass ho raha hai
         logout,
         refreshUser,
         clearAuth,

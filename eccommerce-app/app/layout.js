@@ -3,6 +3,7 @@ import Providers from "@/components/Providers";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import { GoogleOAuthProvider } from "@react-oauth/google";
 
 export const metadata = {
   title: {

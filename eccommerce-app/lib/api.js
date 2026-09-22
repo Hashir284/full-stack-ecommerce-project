@@ -1,31 +1,4 @@
-const API_URL = process.env.NEXT_PUBLIC_MYAPI
-
-// ─── Auth ───────────────────────────────────────────────
-export async function register({ name, email, password }) {
-  return request("/shop/auth/register", {
-    method: "POST",
-    body: JSON.stringify({ name, email, password }),
-  });
-}
-
-export async function login({ email, password }) {
-  return request("/shop/auth/login", {
-    method: "POST",
-    body: JSON.stringify({ email, password }),
-  });
-}
-
-// 👇 Ye naya function add karein
-export async function googleLogin(idToken) {
-  return request("/api/auth/google", {
-    method: "POST",
-    body: JSON.stringify({ idToken }),
-  });
-}
-
-export async function getMe(token) {
-  return request("/shop/auth/me", { token });
-}
+const API_URL = process.env.NEXT_PUBLIC_MYAPI;
 
 /**
  * Centralized API client
@@ -69,21 +42,47 @@ async function request(endpoint, options = {}) {
 
 // ─── Auth ───────────────────────────────────────────────
 export async function register({ name, email, password }) {
-  return request("/shop/auth/register", {
+  return request("/auth/register", {
     method: "POST",
     body: JSON.stringify({ name, email, password }),
   });
 }
 
 export async function login({ email, password }) {
-  return request("/shop/auth/login", {
+  return request("/auth/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
   });
 }
 
+export async function googleLogin(idToken) {
+  return request("/auth/google", {
+    method: "POST",
+    body: JSON.stringify({ idToken }),
+  });
+}
+
+export async function forgotPassword(email) {
+  return request("/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export const resetPassword = async (token, newPassword) => {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+
+  const res = await fetch(`${API_URL}/auth/reset-password`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token, newPassword }), // Ab token function parameter se aayega
+  });
+
+  return res.json();
+};
+
 export async function getMe(token) {
-  return request("/shop/auth/me", { token });
+  return request("/auth/me", { token });
 }
 
 // ─── Products ───────────────────────────────────────────

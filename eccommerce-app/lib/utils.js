@@ -8,7 +8,7 @@ export function formatPrice(amount) {
 }
 
 /**
- * True only when discount is a real positive price lower than original.
+ * True shop/autonly when discount is a real positive price lower than original.
  * discountPrice 0 / null / undefined = no discount (do not show 0% or Rs. 0).
  */
 export function hasProductDiscount(price, discountPrice) {
