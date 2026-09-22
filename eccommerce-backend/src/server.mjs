@@ -16,30 +16,24 @@ import shopRoutes from "./routes/shopRoutes.js";
 const app = express();
 
 // --- Core middleware ---
-// Whitelist origins
-const allowedOrigins = [
-  'https://mughalstore.vercel.app',
-  'http://localhost:3000' // local testing ke liye
-];
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim());
 
 app.use(
-  cors({
-    origin: function (origin, callback) {
-      // allow requests with no origin (like mobile apps or curl requests)
-      if (!origin) return callback(null, true);
-      if (allowedOrigins.indexOf(origin) === -1) {
-        return callback(new Error('CORS Policy restriction'), false);
-      }
-      return callback(null, true);
-    },
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-    credentials: true,
-  })
+  cors(
+  //   {
+  //   origin: (origin, callback) => {
+  //     if (!origin || allowedOrigins.includes(origin)) {
+  //       callback(null, true);
+  //     } else {
+  //       callback(new Error("Not allowed by CORS"));
+  //     }
+  //   },
+  //   credentials: true,
+  // }
+)
 );
-
-// Explicitly handle OPTIONS preflight requests
-app.options('*', cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -88,18 +82,3 @@ const startServer = async () => {
 startServer();
 
 export default app
-// {
-//   "version": 2,
-//   "builds": [
-//     {
-//       "src": "src/server.mjs",
-//       "use": "@vercel/node"
-//     }
-//   ],
-//   "routes": [
-//     {
-//       "src": "/(.*)",
-//       "dest": "src/server.mjs"
-//     }
-//   ]
-// }
