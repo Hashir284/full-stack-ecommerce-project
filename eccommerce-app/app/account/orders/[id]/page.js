@@ -6,8 +6,52 @@ import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import { getOrder, cancelOrder } from "@/lib/api";
 import { formatPrice, getStatusConfig } from "@/lib/utils";
-import LoadingSpinner from "@/components/LoadingSpinner";
 import ErrorState from "@/components/ErrorState";
+
+// Clean & Soft Skeleton Loader
+function OrderDetailSkeleton() {
+  return (
+    <div className="container mx-auto max-w-3xl px-4 md:pt-5 py-6 md:py-10 animate-pulse">
+      <div className="mb-6 h-4 w-36 bg-surface-border/60 rounded" />
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-2">
+          <div className="h-7 w-48 bg-surface-border/60 rounded-lg" />
+          <div className="h-3.5 w-36 bg-surface-border/60 rounded" />
+        </div>
+        <div className="h-6 w-24 bg-surface-border/60 rounded-full" />
+      </div>
+
+      <div className="space-y-6">
+        <div className="rounded-xl border border-surface-border bg-surface-card p-5 space-y-4">
+          <div className="h-4 w-28 bg-surface-border/60 rounded" />
+          <div className="space-y-3 pt-2">
+            {[1, 2].map((i) => (
+              <div key={i} className="flex items-center justify-between py-2">
+                <div className="flex items-center gap-3">
+                  <div className="h-12 w-12 rounded-md bg-surface-border/60 shrink-0" />
+                  <div className="space-y-2">
+                    <div className="h-4 w-32 bg-surface-border/60 rounded" />
+                    <div className="h-3 w-20 bg-surface-border/60 rounded" />
+                  </div>
+                </div>
+                <div className="h-4 w-16 bg-surface-border/60 rounded" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid gap-4 rounded-xl border border-surface-border bg-surface-card p-5 sm:grid-cols-2">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="space-y-1.5">
+              <div className="h-3.5 w-20 bg-surface-border/60 rounded" />
+              <div className="h-5 w-24 bg-surface-border/60 rounded" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function OrderDetailPage() {
   const { id } = useParams();
@@ -17,12 +61,14 @@ export default function OrderDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Cancel Modal & Action State
+  // Modals State
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
+  const [selectedPreviewItem, setSelectedPreviewItem] = useState(null); // Preview Product State
   const [actionLoading, setActionLoading] = useState(false);
 
-  // Modal Ref for Click Outside Detection
+  // Modal Refs
   const cancelModalRef = useRef(null);
+  const previewModalRef = useRef(null);
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
@@ -46,7 +92,6 @@ export default function OrderDetailPage() {
     fetchOrderDetail();
   }, [token, id]);
 
-  // Helper check: Is order under 24 hours old?
   const canCancelOrder = (createdAt, status) => {
     if (!createdAt) return false;
     const isUnder24Hours = (Date.now() - new Date(createdAt).getTime()) / (1000 * 60 * 60) <= 24;
@@ -68,11 +113,7 @@ export default function OrderDetailPage() {
   };
 
   if (authLoading || loading) {
-    return (
-      <div className="flex justify-center py-24">
-        <LoadingSpinner size="lg" />
-      </div>
-    );
+    return <OrderDetailSkeleton />;
   }
 
   if (error || !order) {
@@ -90,7 +131,7 @@ export default function OrderDetailPage() {
   const isCancellable = canCancelOrder(order.createdAt, order.orderStatus);
 
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-8 md:py-12">
+    <div className="container mx-auto max-w-3xl px-4 md:pt-5 py-6 md:py-10">
       {/* Navigation */}
       <nav className="mb-6 text-sm text-content-muted">
         <Link href="/account/orders" className="hover:text-brand-light">
@@ -122,30 +163,45 @@ export default function OrderDetailPage() {
         <div className="rounded-xl border border-surface-border bg-surface-card p-5">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-content-muted">
-              Items Ordered
+              Items Ordered (Click to preview)
             </h2>
           </div>
           <ul className="divide-y divide-surface-border">
             {(order.items || []).map((item, idx) => (
-              <li key={idx} className="flex items-center justify-between py-3 text-sm">
-                <div className="flex items-center gap-3">
-                  {item.image && (
-                    <div className="relative h-12 w-12 overflow-hidden rounded-md border border-surface-border">
-                      <img 
-                        src={item.image} 
-                        alt={item.name || "Product"} 
-                        className="h-full w-full object-cover" 
-                      />
+              <li key={idx} className="py-3 text-sm">
+                <button
+                  type="button"
+                  onClick={() => setSelectedPreviewItem(item)}
+                  className="w-full text-left group flex items-center justify-between transition-colors hover:opacity-85"
+                >
+                  <div className="flex items-center gap-3">
+                    {item.image && (
+                      <div className="relative h-12 w-12 overflow-hidden rounded-md border border-surface-border shrink-0">
+                        <img 
+                          src={item.image} 
+                          alt={item.name || "Product"} 
+                          className="h-full w-full object-cover transition-transform group-hover:scale-105" 
+                        />
+                      </div>
+                    )}
+                    <div>
+                      <p className="font-medium text-content-main group-hover:text-brand-primary transition-colors">
+                        {item.name || item.product?.name || "Product"}
+                      </p>
+                      <p className="text-xs text-content-muted">
+                        Qty: {item.quantity} × {formatPrice(item.price)}
+                      </p>
                     </div>
-                  )}
-                  <div>
-                    <p className="font-medium text-content-main">{item.name || item.product?.name || "Product"}</p>
-                    <p className="text-xs text-content-muted">Qty: {item.quantity} × {formatPrice(item.price)}</p>
                   </div>
-                </div>
-                <span className="font-semibold text-content-sub">
-                  {formatPrice((item.price || 0) * (item.quantity || 1))}
-                </span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs font-medium text-brand-primary border border-brand-primary/30 px-2.5 py-1 rounded-md bg-brand-primary/10">
+                      Preview
+                    </span>
+                    <span className="font-semibold text-content-sub shrink-0">
+                      {formatPrice((item.price || 0) * (item.quantity || 1))}
+                    </span>
+                  </div>
+                </button>
               </li>
             ))}
           </ul>
@@ -214,6 +270,80 @@ export default function OrderDetailPage() {
           </div>
         )}
       </div>
+
+      {/* ================= PRODUCT PREVIEW MODAL ================= */}
+      {selectedPreviewItem && (() => {
+        const productId = selectedPreviewItem.product?._id || selectedPreviewItem.product?.id || selectedPreviewItem.product || selectedPreviewItem._id;
+        const productUrl = productId ? `/shop/products/${productId}` : `/shop`;
+
+        return (
+          <div 
+            onClick={(e) => {
+              if (previewModalRef.current && !previewModalRef.current.contains(e.target)) {
+                setSelectedPreviewItem(null);
+              }
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          >
+            <div 
+              ref={previewModalRef}
+              className="w-full max-w-md rounded-2xl border border-surface-border bg-surface-card p-6 shadow-2xl relative animate-in fade-in zoom-in duration-150"
+            >
+              {/* Close Button */}
+              <button
+                type="button"
+                onClick={() => setSelectedPreviewItem(null)}
+                className="absolute top-4 right-4 text-content-muted hover:text-content-main text-lg font-bold p-1"
+              >
+                ✕
+              </button>
+
+              <div className="space-y-4">
+                {/* Image Preview */}
+                {selectedPreviewItem.image && (
+                  <div className="relative h-48 w-full overflow-hidden rounded-xl border border-surface-border bg-neutral-950/20">
+                    <img 
+                      src={selectedPreviewItem.image} 
+                      alt={selectedPreviewItem.name || "Product"} 
+                      className="h-full w-full object-contain p-2" 
+                    />
+                  </div>
+                )}
+
+                {/* Info */}
+                <div>
+                  <h3 className="text-lg font-bold text-content-main">
+                    {selectedPreviewItem.name || selectedPreviewItem.product?.name || "Product Details"}
+                  </h3>
+                  <p className="mt-1 text-sm font-semibold text-brand-primary">
+                    Price: {formatPrice(selectedPreviewItem.price)}
+                  </p>
+                  <p className="mt-1 text-xs text-content-muted">
+                    Quantity Ordered: <span className="font-semibold text-content-sub">{selectedPreviewItem.quantity}</span>
+                  </p>
+                </div>
+
+                {/* Actions */}
+                <div className="pt-2 flex items-center justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPreviewItem(null)}
+                    className="rounded-lg border border-surface-border px-4 py-2 text-xs font-medium text-content-main hover:bg-surface-border/20 transition-colors"
+                  >
+                    Close
+                  </button>
+                  <Link
+                    href={productUrl}
+                    className="rounded-lg bg-brand-primary px-4 py-2 text-xs font-semibold text-white hover:bg-brand-dark transition-colors"
+                  >
+                    View Product Page &rarr;
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* ================= CANCEL CONFIRMATION MODAL ================= */}
       {isCancelModalOpen && (
