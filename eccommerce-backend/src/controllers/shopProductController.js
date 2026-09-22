@@ -9,28 +9,24 @@ import asyncHandler from "../utils/asyncHandler.js";
 // @access  Public
 export const getPublicProducts = asyncHandler(async (req, res) => {
   const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
-  // Limit ko maximum 48 tak restrict karein safe side ke liye
   const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 12, 1), 48);
   const { search, category, sort, minPrice, maxPrice, availability } = req.query;
 
   const filter = { isActive: true };
 
-  if (search && search.trim() !== "") {
-    // Escaping special characters for safe regex query
-    const safeSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (search) {
     filter.$or = [
-      { name: { $regex: safeSearch, $options: "i" } },
-      { brand: { $regex: safeSearch, $options: "i" } },
-      { category: { $regex: safeSearch, $options: "i" } },
+      { name: { $regex: search, $options: "i" } },
+      { brand: { $regex: search, $options: "i" } },
+      { category: { $regex: search, $options: "i" } },
     ];
   }
-  
   if (category) filter.category = category;
 
   if (minPrice || maxPrice) {
     filter.price = {};
-    if (minPrice && !isNaN(minPrice)) filter.price.$gte = Number(minPrice);
-    if (maxPrice && !isNaN(maxPrice)) filter.price.$lte = Number(maxPrice);
+    if (minPrice) filter.price.$gte = Number(minPrice);
+    if (maxPrice) filter.price.$lte = Number(maxPrice);
   }
 
   if (availability === "in-stock") filter.stock = { $gt: 0 };
@@ -41,16 +37,12 @@ export const getPublicProducts = asyncHandler(async (req, res) => {
   if (sort === "name-asc") sortOption = { name: 1 };
   if (sort === "newest") sortOption = { createdAt: -1 };
 
-  // Parallel Execution to save time and prevent Serverless Timeout
-  const [total, products] = await Promise.all([
-    Product.countDocuments(filter),
-    Product.find(filter)
-      .select("-__v")
-      .sort(sortOption)
-      .skip((page - 1) * limit)
-      .limit(limit)
-      .lean() // Fast read performance
-  ]);
+  const total = await Product.countDocuments(filter);
+  const products = await Product.find(filter)
+    .select("-__v")
+    .sort(sortOption)
+    .skip((page - 1) * limit)
+    .limit(limit);
 
   return success(res, 200, "Products fetched successfully", products, {
     pagination: { page, limit, total, totalPages: Math.ceil(total / limit) || 1 },
