@@ -49,6 +49,8 @@ app.get("/", (req, res) => {
 });
 
 // --- Routes ---
+// Ignore favicon requests to avoid cluttering error logs
+app.get("/favicon.ico", (req, res) => res.status(204).end());
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/orders", orderRoutes);
