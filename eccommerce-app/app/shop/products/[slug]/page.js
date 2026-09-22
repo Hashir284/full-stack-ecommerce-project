@@ -16,9 +16,9 @@ import {
 import QuantitySelector from "@/components/QuantitySelector";
 import ProductCard from "@/components/ProductCard";
 import ProductImage from "@/components/ProductImage";
+import LoadingSpinner from "@/components/LoadingSpinner";
 import ErrorState from "@/components/ErrorState";
 import Button from "@/components/Button";
-import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 
 export default function ProductDetailPage() {
   const { slug } = useParams();
@@ -35,13 +35,13 @@ export default function ProductDetailPage() {
   const [activeImg, setActiveImg] = useState(0);
   const [added, setAdded] = useState(false);
   const [wishLoading, setWishLoading] = useState(false);
-  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
   useEffect(() => {
     async function load() {
       setLoading(true);
       setError(null);
       try {
+        // Route param is always product _id
         const productId = slug;
         let p = null;
 
@@ -85,11 +85,11 @@ export default function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="max-w-[1450px] mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 animate-pulse">
+      <div className="container mx-auto px-4 md:pt-6 py-8 md:py-12 animate-pulse">
         <div className="mb-6 h-4 w-48 rounded bg-surface-hover" />
-        <div className="grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5 aspect-square w-full rounded-2xl bg-surface-card border border-surface-border" />
-          <div className="lg:col-span-7 space-y-4 py-2">
+        <div className="grid gap-8 lg:grid-cols-2">
+          <div className="aspect-square rounded-2xl bg-surface-card border border-surface-border" />
+          <div className="space-y-4 py-2">
             <div className="h-3 w-24 rounded bg-surface-hover" />
             <div className="h-8 w-3/4 rounded bg-surface-hover" />
             <div className="h-6 w-32 rounded bg-surface-hover" />
@@ -116,21 +116,12 @@ export default function ProductDetailPage() {
     );
   }
 
-  const images = Array.isArray(product.images) && product.images.length > 0
+  const images = Array.isArray(product.images) && product.images.length
     ? product.images
     : ["/placeholder-product.svg"];
-
   const hasDiscount = hasProductDiscount(product.price, product.discountPrice);
   const outOfStock = !product.stock || product.stock <= 0;
   const inWish = isInWishlist(product._id);
-
-  const handleNextImage = () => {
-    setActiveImg((prev) => (prev === images.length - 1 ? 0 : prev + 1));
-  };
-
-  const handlePrevImage = () => {
-    setActiveImg((prev) => (prev === 0 ? images.length - 1 : prev - 1));
-  };
 
   const handleAdd = () => {
     if (outOfStock) return;
@@ -155,8 +146,7 @@ export default function ProductDetailPage() {
   };
 
   return (
-    <div className="max-w-[1450px] mx-auto px-4 sm:px-6 lg:px-8 py-6 md:pt-5.5 md:py-10.5">
-      {/* Breadcrumb Navigation */}
+    <div className="container mx-auto px-4 md:pt-6 py-8 md:py-12">
       <nav className="mb-6 text-sm text-content-muted">
         <Link href="/shop" className="hover:text-brand-light">
           Shop
@@ -176,74 +166,35 @@ export default function ProductDetailPage() {
         <span className="text-content-sub">{product.name}</span>
       </nav>
 
-      {/* Main Grid: 5 Columns Image + 7 Columns Details */}
-      <div className="grid gap-8 lg:gap-12 grid-cols-1 lg:grid-cols-12 items-start">
-        
-        {/* Gallery Section */}
-        <div className="lg:col-span-5 w-full space-y-3">
-          <div className="relative aspect-square w-full overflow-hidden rounded-md border border-surface-border bg-surface-card shadow-sm">
+      <div className="grid gap-10 lg:grid-cols-2">
+        {/* Gallery */}
+        <div>
+          <div className="relative aspect-square overflow-hidden rounded-2xl border border-surface-border bg-surface-card">
             <ProductImage
-              key={activeImg}
               src={getImageUrl(images, activeImg)}
               alt={product.name}
               fill
               variant="gallery"
-              className="object-cover cursor-pointer"
+              className="object-cover"
               priority
-              onClick={() => setIsLightboxOpen(true)}
             />
-
-            <button
-              type="button"
-              onClick={() => setIsLightboxOpen(true)}
-              className="absolute top-4 right-4 z-10 rounded-full bg-slate-900/80 p-2 text-white backdrop-blur-sm hover:bg-slate-900"
-              title="Open Fullscreen"
-            >
-              <Maximize2 size={16} />
-            </button>
-
-            {images.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={handlePrevImage}
-                  className="absolute left-3 top-1/2 z-10 -mt-4 flex h-9 w-9 items-center justify-center rounded-full bg-slate-900/80 text-white backdrop-blur-sm hover:bg-slate-900"
-                  aria-label="Previous Image"
-                >
-                  <ChevronLeft size={20} />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNextImage}
-                  className="absolute right-3 top-1/2 z-10 -mt-4 flex h-9 w-9 items-center justify-center rounded-full bg-slate-900/80 text-white backdrop-blur-sm hover:bg-slate-900"
-                  aria-label="Next Image"
-                >
-                  <ChevronRight size={20} />
-                </button>
-
-                <span className="absolute bottom-3 right-3 z-10 rounded-md bg-slate-900/80 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
-                  {activeImg + 1} / {images.length}
-                </span>
-              </>
-            )}
           </div>
-
           {images.length > 1 && (
-            <div className="flex gap-2.5 overflow-x-auto pb-1">
+            <div className="mt-3 flex gap-2 overflow-x-auto">
               {images.map((img, i) => (
                 <button
                   key={i}
                   type="button"
                   onClick={() => setActiveImg(i)}
-                  className={`relative w-16 sm:h-20 h-16 sm:w-20 shrink-0 overflow-hidden rounded-xl border-2 ${
+                  className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${
                     activeImg === i
-                      ? "border-brand-primary opacity-100"
-                      : "border-surface-border opacity-50 hover:opacity-100"
+                      ? "border-brand-primary"
+                      : "border-surface-border"
                   }`}
                 >
                   <ProductImage
                     src={img}
-                    alt={`${product.name} thumbnail ${i + 1}`}
+                    alt=""
                     fill
                     variant="thumb"
                     className="object-cover"
@@ -254,14 +205,14 @@ export default function ProductDetailPage() {
           )}
         </div>
 
-        {/* Details Section */}
-        <div className="lg:col-span-7">
+        {/* Info */}
+        <div>
           {product.brand && (
-            <p className="text-xs uppercase tracking-wider text-content-muted mb-2 font-semibold">
+            <p className="text-xs uppercase tracking-wider text-content-muted mb-2">
               {product.brand}
             </p>
           )}
-          <h1 className="text-2xl sm:text-3xl font-bold text-content-main mb-3 leading-tight">
+          <h1 className="text-3xl font-bold text-content-main mb-3">
             {product.name}
           </h1>
 
@@ -285,20 +236,14 @@ export default function ProductDetailPage() {
             )}
           </div>
 
-          <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-content-sub mb-6 border-y border-surface-border py-3">
-            {product.sku && (
-              <span>
-                <strong className="text-content-main">SKU:</strong> {product.sku}
-              </span>
-            )}
+          <div className="flex flex-wrap gap-4 text-sm text-content-sub mb-6">
+            {product.sku && <span>SKU: {product.sku}</span>}
             {product.category && (
-              <span className="capitalize">
-                <strong className="text-content-main">Category:</strong> {product.category}
-              </span>
+              <span className="capitalize">Category: {product.category}</span>
             )}
             <span
               className={
-                outOfStock ? "text-accent-danger font-medium" : "text-accent-success font-medium"
+                outOfStock ? "text-accent-danger" : "text-accent-success"
               }
             >
               {outOfStock ? "Out of Stock" : `In Stock (${product.stock})`}
@@ -306,12 +251,9 @@ export default function ProductDetailPage() {
           </div>
 
           {product.description && (
-            <div className="mb-8">
-              <h3 className="text-sm font-semibold text-content-main mb-2">Description</h3>
-              <p className="text-content-sub leading-relaxed whitespace-pre-line text-sm">
-                {product.description}
-              </p>
-            </div>
+            <p className="text-content-sub leading-relaxed mb-8 whitespace-pre-line">
+              {product.description}
+            </p>
           )}
 
           <div className="flex flex-wrap items-center gap-4 mb-6">
@@ -340,9 +282,8 @@ export default function ProductDetailPage() {
         </div>
       </div>
 
-      {/* Related Products */}
       {related.length > 0 && (
-        <section className="mt-1 border-t border-surface-border pt-12">
+        <section className="mt-16 border-t border-surface-border pt-12">
           <h2 className="text-xl font-bold text-content-main mb-6">
             Related Products
           </h2>
@@ -352,49 +293,6 @@ export default function ProductDetailPage() {
             ))}
           </div>
         </section>
-      )}
-
-      {/* Fullscreen HD Zoom Modal */}
-      {isLightboxOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4 backdrop-blur-md">
-          <button
-            type="button"
-            onClick={() => setIsLightboxOpen(false)}
-            className="absolute top-5 right-5 z-50 rounded-full bg-slate-800/80 p-3 text-white hover:bg-red-600"
-          >
-            <X size={24} />
-          </button>
-
-          <div className="relative flex h-full w-full max-w-6xl items-center justify-center">
-            <ProductImage
-              key={activeImg}
-              src={getImageUrl(images, activeImg)}
-              alt={product.name}
-              fill
-              variant="gallery"
-              className="max-h-[90vh] max-w-full object-contain"
-            />
-
-            {images.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={handlePrevImage}
-                  className="absolute left-4 flex h-12 w-12 items-center justify-center rounded-full bg-slate-800/80 text-white hover:bg-indigo-600"
-                >
-                  <ChevronLeft size={28} />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNextImage}
-                  className="absolute right-4 flex h-12 w-12 items-center justify-center rounded-full bg-slate-800/80 text-white hover:bg-indigo-600"
-                >
-                  <ChevronRight size={28} />
-                </button>
-              </>
-            )}
-          </div>
-        </div>
       )}
     </div>
   );
