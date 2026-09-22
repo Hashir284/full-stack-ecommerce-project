@@ -16,45 +16,30 @@ import shopRoutes from "./routes/shopRoutes.js";
 const app = express();
 
 // --- Core middleware ---
-// --- Path Normalizer Middleware for Vercel Rewrites ---
-app.use((req, res, next) => {
-  if (req.url.startsWith("/src/server.mjs")) {
-    req.url = req.url.replace("/src/server.mjs", "");
-    if (req.url === "" || req.url.startsWith("?")) {
-      req.url = "/" + req.url;
-    }
-  }
-  next();
-});
-
-// --- Dynamic CORS Allowed Origins ---
+// Whitelist origins
 const allowedOrigins = [
-  "https://mughalstore.vercel.app",
-  "http://localhost:5173",
-  "http://localhost:3000",
-  ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",").map(o => o.trim()) : [])
+  'https://mughalstore.vercel.app',
+  'http://localhost:3000' // local testing ke liye
 ];
 
-const corsOptions = {
-  origin: function (origin, callback) {
-    // Allow requests with no origin (like mobile apps, curl, or server-to-server)
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      // In production fallback, allow all or specify
-      callback(null, true);
-    }
-  },
-  credentials: true,
-  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
-};
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      // allow requests with no origin (like mobile apps or curl requests)
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.indexOf(origin) === -1) {
+        return callback(new Error('CORS Policy restriction'), false);
+      }
+      return callback(null, true);
+    },
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    credentials: true,
+  })
+);
 
-app.use(cors(corsOptions));
-
-// Explicitly respond 200 OK to all OPTIONS preflight requests
-app.options("*", cors(corsOptions));
-
+// Explicitly handle OPTIONS preflight requests
+app.options('*', cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
