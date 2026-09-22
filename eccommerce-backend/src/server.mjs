@@ -1,10 +1,5 @@
 import dns from "node:dns";
-try {
-  dns.setServers(['1.1.1.1', '8.8.8.8']);
-} catch (e) {
-  console.warn("DNS warning:", e.message);
-}
-
+dns.setServers(['1.1.1.1', '8.8.8.8']);
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -20,6 +15,7 @@ import shopRoutes from "./routes/shopRoutes.js";
 
 const app = express();
 
+// --- Core middleware ---
 // --- Path Normalizer Middleware for Vercel Rewrites ---
 app.use((req, res, next) => {
   if (req.url.startsWith("/src/server.mjs")) {
@@ -62,28 +58,15 @@ app.options("*", cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// --- Lazy Database Connection Middleware ---
-app.use(async (req, res, next) => {
-  if (req.method === "OPTIONS" || req.path === "/favicon.ico" || req.path === "/api/health") {
-    return next();
-  }
-  try {
-    await connectDB();
-    next();
-  } catch (error) {
-    console.error("Database connection error:", error.message);
-    res.status(500).json({ success: false, message: "Database Connection Failed" });
-  }
-});
-
-// --- Health Check ---
-app.get("/favicon.ico", (req, res) => res.status(204).end());
+// --- Health check ---
 app.get("/api/health", (req, res) => {
   res.status(200).json({ success: true, message: "API is running" });
 });
 
 app.get("/", (req, res) => {
-  res.json({ message: "API is working" });
+  res.json({
+    message: "API is working"
+  });
 });
 
 // --- Routes ---
@@ -94,17 +77,44 @@ app.use("/api/users", userRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/shop", shopRoutes);
 app.use("/api/store", settingRoutes);
-
-// --- Error Handling ---
+// --- Error handling ---
 app.use(notFound);
 app.use(errorHandler);
 
-// Local Dev Listener
-if (process.env.NODE_ENV !== "production" && !process.env.VERCEL) {
-  const PORT = process.env.PORT || 4000;
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-  });
-}
+const PORT = process.env.PORT || 4000;
 
-export default app;
+const startServer = async () => {
+  try {
+    await connectDB();
+
+    if (process.env.NODE_ENV !== "production") {
+      app.listen(PORT, () => {
+        console.log(
+          `Server running in ${process.env.NODE_ENV || "development"} mode on port ${PORT}`
+        );
+      });
+    }
+  } catch (error) {
+    console.error("Failed to start server:", error.message);
+    process.exit(1);
+  }
+};
+
+startServer();
+
+export default app
+// {
+//   "version": 2,
+//   "builds": [
+//     {
+//       "src": "src/server.mjs",
+//       "use": "@vercel/node"
+//     }
+//   ],
+//   "routes": [
+//     {
+//       "src": "/(.*)",
+//       "dest": "src/server.mjs"
+//     }
+//   ]
+// }
