@@ -8,7 +8,6 @@ import { createOrder } from "@/lib/api";
 import { formatPrice, estimateShipping } from "@/lib/utils";
 import Button from "@/components/Button";
 import LoadingSpinner from "@/components/LoadingSpinner";
-import toast from "react-hot-toast";
 
 // Pakistan Provinces & Cities Data
 const PROVINCE_CITIES = {
@@ -159,9 +158,6 @@ export default function CheckoutPage() {
       const res = await createOrder(payload, token);
       const order = res.data || res.order || res;
       setOrderPlaced(true);
-      toast.success("Your order has been successfully completed!", {
-      duration: 4000,
-    });
       clearCart();
       router.push(`/account/orders`);
     } catch (err) {
