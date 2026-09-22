@@ -82,3 +82,18 @@ const startServer = async () => {
 startServer();
 
 export default app
+// {
+//   "version": 2,
+//   "builds": [
+//     {
+//       "src": "src/server.mjs",
+//       "use": "@vercel/node"
+//     }
+//   ],
+//   "routes": [
+//     {
+//       "src": "/(.*)",
+//       "dest": "src/server.mjs"
+//     }
+//   ]
+// }
