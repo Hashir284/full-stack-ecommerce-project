@@ -19,7 +19,7 @@ export default async function CategoriesPage() {
   }
 
   return (
-    <div className="container mx-auto px-4 md:pt-6 py-10 md:py-14">
+    <div className="container mx-auto px-4 md:pt-5.5 py-6 md:py-10.5">
       <h1 className="text-3xl font-bold text-content-main mb-2">Categories</h1>
       <p className="text-content-sub mb-10">Explore our curated collections</p>
       {categories.length === 0 ? (

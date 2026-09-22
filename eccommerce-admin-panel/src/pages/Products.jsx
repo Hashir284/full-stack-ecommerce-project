@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import toast from "react-hot-toast";
-import { Plus, Search, Pencil, Trash2, Eye, Package, Upload } from "lucide-react";
+import { Plus, Search, Pencil, Trash2, Eye, Package, Upload, X, MinusCircle, PlusCircle, ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 import axios from "axios";
 import api from "../api/axios";
 import Badge from "../components/Badge";
@@ -10,7 +10,6 @@ import Pagination from "../components/Pagination";
 import EmptyState from "../components/EmptyState";
 import { TableSkeleton } from "../components/Skeleton";
 
-// Hardcoded PKR Formatter Function
 const formatCurrency = (amount) => {
   const formattedNumber = Number(amount || 0).toLocaleString("en-PK");
   return `Rs. ${formattedNumber}`;
@@ -25,11 +24,9 @@ const emptyForm = {
   brand: "",
   sku: "",
   stock: "",
-  images: "",
   isActive: true,
 };
 
-// Cloudinary Settings
 const CLOUD_NAME = "dl4g6bgml";
 const UPLOAD_PRESET = "1stclienteccom";
 
@@ -48,12 +45,19 @@ export default function Products() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [form, setForm] = useState(emptyForm);
-  const [selectedFile, setSelectedFile] = useState(null);
+
+  const [urlInputs, setUrlInputs] = useState([""]);
+  const [fileInputs, setFileInputs] = useState([null]);
+
   const [uploadingImage, setUploadingImage] = useState(false);
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
+  // Preview Modal States
   const [viewProduct, setViewProduct] = useState(null);
+  const [activePreviewIndex, setActivePreviewIndex] = useState(0);
+  const [isZoomOpen, setIsZoomOpen] = useState(false);
+
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -95,7 +99,8 @@ export default function Products() {
   const openCreateForm = () => {
     setEditingProduct(null);
     setForm(emptyForm);
-    setSelectedFile(null);
+    setUrlInputs([""]);
+    setFileInputs([null]);
     setFormErrors({});
     setFormOpen(true);
   };
@@ -111,12 +116,65 @@ export default function Products() {
       brand: product.brand || "",
       sku: product.sku,
       stock: product.stock,
-      images: (product.images || []).join(", "),
       isActive: product.isActive,
     });
-    setSelectedFile(null);
+
+    const existingImages = product.images || [];
+    setUrlInputs(existingImages.length > 0 ? existingImages : [""]);
+    setFileInputs([null]);
     setFormErrors({});
     setFormOpen(true);
+  };
+
+  const openViewModal = (product) => {
+    setViewProduct(product);
+    setActivePreviewIndex(0);
+  };
+
+  // URL Input Handlers
+  const handleUrlChange = (index, value) => {
+    const updated = [...urlInputs];
+    updated[index] = value;
+    setUrlInputs(updated);
+  };
+
+  const addUrlInput = () => {
+    if (urlInputs.length + fileInputs.length >= 50) {
+      toast.error("Maximum 50 total image slots allowed!");
+      return;
+    }
+    setUrlInputs([...urlInputs, ""]);
+  };
+
+  const removeUrlInput = (index) => {
+    if (urlInputs.length <= 1) {
+      toast.error("Minimum 1 URL field required!");
+      return;
+    }
+    setUrlInputs(urlInputs.filter((_, i) => i !== index));
+  };
+
+  // File Upload Handlers
+  const handleFileChange = (index, file) => {
+    const updated = [...fileInputs];
+    updated[index] = file;
+    setFileInputs(updated);
+  };
+
+  const addFileInput = () => {
+    if (urlInputs.length + fileInputs.length >= 50) {
+      toast.error("Maximum 50 total image slots allowed!");
+      return;
+    }
+    setFileInputs([...fileInputs, null]);
+  };
+
+  const removeFileInput = (index) => {
+    if (fileInputs.length <= 1) {
+      toast.error("Minimum 1 Upload field required!");
+      return;
+    }
+    setFileInputs(fileInputs.filter((_, i) => i !== index));
   };
 
   const validate = () => {
@@ -131,25 +189,34 @@ export default function Products() {
     if (!form.sku.trim()) errs.sku = "SKU is required";
     if (form.stock === "" || Number(form.stock) < 0) errs.stock = "Enter a valid stock quantity";
 
-    if (!form.images.trim() && !selectedFile) {
-      errs.images = "Either Image URL or File Upload is required";
+    const filledUrls = urlInputs.map((u) => u.trim()).filter(Boolean);
+    const selectedFiles = fileInputs.filter(Boolean);
+    const totalCount = filledUrls.length + selectedFiles.length;
+
+    if (totalCount === 0) {
+      errs.images = "At least 1 Image URL or Upload file is required!";
+    } else if (totalCount > 50) {
+      errs.images = "Maximum 50 images allowed in total!";
     }
 
     setFormErrors(errs);
     return Object.keys(errs).length === 0;
   };
 
-  const uploadImageToCloudinary = async (file) => {
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("upload_preset", UPLOAD_PRESET);
+  const uploadFilesToCloudinary = async (files) => {
+    const promises = files.map(async (file) => {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", UPLOAD_PRESET);
 
-    const response = await axios.post(
-      `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
-      formData
-    );
+      const res = await axios.post(
+        `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
+        formData
+      );
+      return res.data.secure_url;
+    });
 
-    return response.data.secure_url;
+    return await Promise.all(promises);
   };
 
   const handleSubmit = async (e) => {
@@ -157,17 +224,18 @@ export default function Products() {
     if (!validate()) return;
 
     setSaving(true);
-    let finalImageUrls = form.images
-      ? form.images.split(",").map((s) => s.trim()).filter(Boolean)
-      : [];
-
     try {
-      if (selectedFile) {
+      const filledUrls = urlInputs.map((u) => u.trim()).filter(Boolean);
+      const validFiles = fileInputs.filter(Boolean);
+
+      let uploadedUrls = [];
+      if (validFiles.length > 0) {
         setUploadingImage(true);
-        const uploadedUrl = await uploadImageToCloudinary(selectedFile);
-        finalImageUrls.unshift(uploadedUrl);
+        uploadedUrls = await uploadFilesToCloudinary(validFiles);
         setUploadingImage(false);
       }
+
+      const finalImages = [...filledUrls, ...uploadedUrls].slice(0, 50);
 
       const payload = {
         name: form.name.trim(),
@@ -178,7 +246,7 @@ export default function Products() {
         brand: form.brand.trim(),
         sku: form.sku.trim(),
         stock: Number(form.stock),
-        images: finalImageUrls,
+        images: finalImages,
         isActive: form.isActive,
       };
 
@@ -214,8 +282,19 @@ export default function Products() {
     }
   };
 
+  const handlePrevImg = () => {
+    if (!viewProduct?.images?.length) return;
+    setActivePreviewIndex((prev) => (prev === 0 ? viewProduct.images.length - 1 : prev - 1));
+  };
+
+  const handleNextImg = () => {
+    if (!viewProduct?.images?.length) return;
+    setActivePreviewIndex((prev) => (prev === viewProduct.images.length - 1 ? 0 : prev + 1));
+  };
+
   return (
     <div className="space-y-4">
+      {/* Top Filter Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-xs">
           <input
@@ -247,6 +326,7 @@ export default function Products() {
         </div>
       </div>
 
+      {/* Main Table */}
       <div className="card overflow-hidden">
         {loading ? (
           <TableSkeleton rows={6} columns={7} />
@@ -329,18 +409,13 @@ export default function Products() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
-                          <button onClick={() => setViewProduct(product)} className="rounded-md p-1.5 text-muted hover:bg-panel-hover focus-ring" aria-label="View">
+                          <button onClick={() => openViewModal(product)} className="rounded-md p-1.5 text-muted hover:bg-panel-hover focus-ring" title="View Preview">
                             <Eye size={15} />
                           </button>
-                          <button onClick={() => openEditForm(product)} className="rounded-md p-1.5 text-muted hover:bg-panel-hover focus-ring" aria-label="Edit">
+                          <button onClick={() => openEditForm(product)} className="rounded-md p-1.5 text-muted hover:bg-panel-hover focus-ring">
                             <Pencil size={15} />
                           </button>
-                          <button
-                            onClick={() => setDeleteTarget(product)}
-                            className="rounded-md p-1.5 hover:bg-panel-hover focus-ring"
-                            style={{ color: "var(--color-accent-danger)" }}
-                            aria-label="Delete"
-                          >
+                          <button onClick={() => setDeleteTarget(product)} className="rounded-md p-1.5 hover:bg-panel-hover focus-ring" style={{ color: "var(--color-accent-danger)" }}>
                             <Trash2 size={15} />
                           </button>
                         </div>
@@ -361,88 +436,147 @@ export default function Products() {
         )}
       </div>
 
-      {/* Add / Edit form */}
-      <Modal open={formOpen} onClose={() => setFormOpen(false)} title={editingProduct ? "Edit Product" : "Add Product"} maxWidth="max-w-2xl">
+      {/* Add / Edit Form Modal */}
+      <Modal open={formOpen} onClose={() => setFormOpen(false)} title={editingProduct ? "Edit Product" : "Add Product"} maxWidth="max-w-3xl">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="mb-1.5 block text-sm font-medium text-body">Product Name</label>
+              <label className="mb-1 block text-sm font-medium text-body">Product Name</label>
               <input className="input-field" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} disabled={saving} />
               {formErrors.name && <p className="mt-1 text-xs" style={{ color: "var(--color-accent-danger)" }}>{formErrors.name}</p>}
             </div>
 
             <div className="sm:col-span-2">
-              <label className="mb-1.5 block text-sm font-medium text-body">Description</label>
+              <label className="mb-1 block text-sm font-medium text-body">Description</label>
               <textarea rows={3} className="input-field" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} disabled={saving} />
               {formErrors.description && <p className="mt-1 text-xs" style={{ color: "var(--color-accent-danger)" }}>{formErrors.description}</p>}
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-body">Price</label>
+              <label className="mb-1 block text-sm font-medium text-body">Price</label>
               <input type="number" step="0.01" className="input-field" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} disabled={saving} />
               {formErrors.price && <p className="mt-1 text-xs" style={{ color: "var(--color-accent-danger)" }}>{formErrors.price}</p>}
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-body">Discount Price</label>
+              <label className="mb-1 block text-sm font-medium text-body">Discount Price</label>
               <input type="number" step="0.01" className="input-field" value={form.discountPrice} onChange={(e) => setForm({ ...form, discountPrice: e.target.value })} disabled={saving} />
               {formErrors.discountPrice && <p className="mt-1 text-xs" style={{ color: "var(--color-accent-danger)" }}>{formErrors.discountPrice}</p>}
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-body">Category</label>
+              <label className="mb-1 block text-sm font-medium text-body">Category</label>
               <input className="input-field" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} disabled={saving} />
               {formErrors.category && <p className="mt-1 text-xs" style={{ color: "var(--color-accent-danger)" }}>{formErrors.category}</p>}
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-body">Brand</label>
+              <label className="mb-1 block text-sm font-medium text-body">Brand</label>
               <input className="input-field" value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} disabled={saving} />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-body">SKU</label>
+              <label className="mb-1 block text-sm font-medium text-body">SKU</label>
               <input className="input-field" value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} disabled={saving} />
               {formErrors.sku && <p className="mt-1 text-xs" style={{ color: "var(--color-accent-danger)" }}>{formErrors.sku}</p>}
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-body">Stock</label>
+              <label className="mb-1 block text-sm font-medium text-body">Stock</label>
               <input type="number" className="input-field" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} disabled={saving} />
               {formErrors.stock && <p className="mt-1 text-xs" style={{ color: "var(--color-accent-danger)" }}>{formErrors.stock}</p>}
             </div>
 
-            <div className="sm:col-span-2 space-y-3">
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-body">Option 1: Image URLs (comma separated)</label>
-                <input className="input-field" value={form.images} onChange={(e) => setForm({ ...form, images: e.target.value })} disabled={saving} placeholder="https://…, https://…" />
+            {/* Dynamic Image Inputs Section */}
+            <div className="sm:col-span-2 border-t pt-4 space-y-4" style={{ borderColor: "var(--color-surface-border)" }}>
+              <div className="flex items-center justify-between">
+                <h4 className="text-sm font-semibold text-heading">Product Images (Up to 50 Total)</h4>
+                {formErrors.images && <p className="text-xs" style={{ color: "var(--color-accent-danger)" }}>{formErrors.images}</p>}
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-body">Option 2: Direct Image Upload (Cloudinary)</label>
-                <div className="flex items-center gap-2">
-                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium hover:bg-panel-hover" style={{ borderColor: "var(--color-surface-border)" }}>
-                    <Upload size={16} />
-                    <span>{selectedFile ? selectedFile.name : "Choose File..."}</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      disabled={saving}
-                      onChange={(e) => setSelectedFile(e.target.files[0] || null)}
-                    />
-                  </label>
-                  {selectedFile && (
-                    <button type="button" onClick={() => setSelectedFile(null)} className="text-xs text-red-500 hover:underline">
-                      Clear File
-                    </button>
-                  )}
+              {/* Option 1: Image URLs */}
+              <div className="space-y-3">
+                <label className="mb-1 block text-sm font-medium text-body">
+                  Option 1: Image URLs
+                </label>
+                <div className="space-y-2">
+                  {urlInputs.map((url, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <input
+                        type="url"
+                        placeholder={`Image URL #${idx + 1}`}
+                        className="input-field"
+                        value={url}
+                        onChange={(e) => handleUrlChange(idx, e.target.value)}
+                        disabled={saving}
+                      />
+                      {urlInputs.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeUrlInput(idx)}
+                          className="text-red-400 hover:text-red-500 p-1.5 shrink-0"
+                          title="Remove URL field"
+                        >
+                          <MinusCircle size={20} />
+                        </button>
+                      )}
+                    </div>
+                  ))}
                 </div>
+                <button
+                  type="button"
+                  onClick={addUrlInput}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-400 hover:text-indigo-300 pt-1"
+                >
+                  <PlusCircle size={15} /> Add More URL Field
+                </button>
               </div>
-              {formErrors.images && <p className="text-xs" style={{ color: "var(--color-accent-danger)" }}>{formErrors.images}</p>}
+
+              {/* Option 2: Direct File Upload */}
+              <div className="space-y-3 border-t pt-3" style={{ borderColor: "var(--color-surface-border)" }}>
+                <label className="mb-1 block text-sm font-medium text-body">
+                  Option 2: Direct File Upload
+                </label>
+                <div className="space-y-2">
+                  {fileInputs.map((file, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <label className="input-field flex flex-1 cursor-pointer items-center justify-between">
+                        <span className="truncate text-body">
+                          {file ? file.name : `Select Image File #${idx + 1}`}
+                        </span>
+                        <Upload size={16} className="text-muted shrink-0 ml-2" />
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          disabled={saving}
+                          onChange={(e) => handleFileChange(idx, e.target.files[0] || null)}
+                        />
+                      </label>
+                      {fileInputs.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeFileInput(idx)}
+                          className="text-red-400 hover:text-red-500 p-1.5 shrink-0"
+                          title="Remove Upload field"
+                        >
+                          <MinusCircle size={20} />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={addFileInput}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-400 hover:text-indigo-300 pt-1"
+                >
+                  <PlusCircle size={15} /> Add More Upload Field
+                </button>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2 sm:col-span-2">
+            <div className="flex items-center gap-2 sm:col-span-2 pt-2">
               <input
                 id="isActive"
                 type="checkbox"
@@ -462,53 +596,107 @@ export default function Products() {
               Cancel
             </button>
             <button type="submit" className="btn-primary" disabled={saving}>
-              {saving ? (uploadingImage ? "Uploading Image…" : "Saving…") : editingProduct ? "Update Product" : "Create Product"}
+              {saving ? (uploadingImage ? "Uploading Images…" : "Saving…") : editingProduct ? "Update Product" : "Create Product"}
             </button>
           </div>
         </form>
       </Modal>
 
-      {/* View details */}
-      <Modal open={!!viewProduct} onClose={() => setViewProduct(null)} title="Product Details">
+      {/* --- PREVIEW MODAL WITH FULL DETAILS AND GALLERY SWITCH --- */}
+      <Modal open={!!viewProduct} onClose={() => setViewProduct(null)} title="Product Details" maxWidth="max-w-2xl">
         {viewProduct && (
-          <div className="space-y-3 text-sm">
-            <div className="flex items-center gap-3">
-              <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-lg" style={{ backgroundColor: "var(--color-surface-hover)" }}>
-                {viewProduct.images?.[0] ? (
-                  <img src={viewProduct.images[0]} alt="" className="h-full w-full object-cover" />
+          <div className="space-y-4 text-sm">
+            {/* Header / Main Image Preview Area */}
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+              <div className="relative group flex h-32 w-32 shrink-0 items-center justify-center rounded-xl border overflow-hidden" style={{ borderColor: "var(--color-surface-border)", backgroundColor: "var(--color-surface-hover)" }}>
+                {viewProduct.images && viewProduct.images.length > 0 ? (
+                  <>
+                    <img
+                      src={viewProduct.images[activePreviewIndex]}
+                      alt={viewProduct.name}
+                      className="h-full w-full object-cover cursor-zoom-in"
+                      onClick={() => setIsZoomOpen(true)}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setIsZoomOpen(true)}
+                      className="absolute top-1 right-1 rounded-md bg-slate-900/80 p-1 text-slate-300 hover:bg-slate-800 hover:text-white transition"
+                      title="Fullscreen Zoom"
+                    >
+                      <Maximize2 size={13} />
+                    </button>
+                  </>
                 ) : (
-                  <Package size={22} className="text-muted" />
+                  <Package size={36} className="text-muted" />
                 )}
               </div>
-              <div>
-                <p className="font-medium text-heading">{viewProduct.name}</p>
-                <p className="text-xs text-muted">{viewProduct.sku}</p>
+
+              <div className="min-w-0 flex-1 space-y-1">
+                <h3 className="text-lg font-bold text-heading truncate">{viewProduct.name}</h3>
+                <p className="text-xs text-muted font-mono">{viewProduct.sku}</p>
               </div>
             </div>
-            <p className="text-body">{viewProduct.description}</p>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <p className="text-xs text-muted">Price</p>
-                <p className="text-body">{formatCurrency(viewProduct.price)}</p>
+
+            {/* Gallery Image Selector */}
+            {viewProduct.images && viewProduct.images.length > 1 && (
+              <div className="space-y-1.5 pt-2 border-t" style={{ borderColor: "var(--color-surface-border)" }}>
+                <p className="text-xs text-muted font-medium">All Gallery Images ({viewProduct.images.length})</p>
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {viewProduct.images.map((imgUrl, index) => (
+                    <button
+                      key={index}
+                      type="button"
+                      onClick={() => setActivePreviewIndex(index)}
+                      className={`h-12 w-12 shrink-0 overflow-hidden rounded-lg border-2 transition-all ${
+                        activePreviewIndex === index
+                          ? "border-indigo-500 scale-105 opacity-100"
+                          : "border-transparent opacity-50 hover:opacity-100"
+                      }`}
+                    >
+                      <img src={imgUrl} alt={`Thumbnail ${index + 1}`} className="h-full w-full object-cover" />
+                    </button>
+                  ))}
+                </div>
               </div>
+            )}
+
+            {/* Product Description */}
+            <div className="pt-2 border-t" style={{ borderColor: "var(--color-surface-border)" }}>
+              <p className="text-xs text-muted font-medium mb-1">Description</p>
+              <p className="text-body text-xs leading-relaxed whitespace-pre-line">{viewProduct.description || "N/A"}</p>
+            </div>
+
+            {/* Full Product Specifications Grid */}
+            <div className="grid grid-cols-2 gap-4 pt-2 border-t text-xs" style={{ borderColor: "var(--color-surface-border)" }}>
               <div>
-                <p className="text-xs text-muted">Discount Price</p>
-                <p className="text-body">{viewProduct.discountPrice ? formatCurrency(viewProduct.discountPrice) : "—"}</p>
+                <span className="text-muted block mb-0.5">Price</span>
+                <span className="font-semibold text-heading text-sm">{formatCurrency(viewProduct.price)}</span>
               </div>
+
               <div>
-                <p className="text-xs text-muted">Category</p>
-                <p className="text-body">{viewProduct.category}</p>
+                <span className="text-muted block mb-0.5">Discount Price</span>
+                <span className="font-semibold text-heading text-sm">
+                  {viewProduct.discountPrice ? formatCurrency(viewProduct.discountPrice) : "N/A"}
+                </span>
               </div>
+
               <div>
-                <p className="text-xs text-muted">Brand</p>
-                <p className="text-body">{viewProduct.brand || "—"}</p>
+                <span className="text-muted block mb-0.5">Category</span>
+                <span className="font-medium text-body">{viewProduct.category || "N/A"}</span>
               </div>
+
               <div>
-                <p className="text-xs text-muted">Stock</p>
-                <p className="text-body">{viewProduct.stock}</p>
+                <span className="text-muted block mb-0.5">Brand</span>
+                <span className="font-medium text-body">{viewProduct.brand || "N/A"}</span>
               </div>
+
               <div>
-                <p className="text-xs text-muted">Status</p>
+                <span className="text-muted block mb-0.5">Stock</span>
+                <span className="font-medium text-body">{viewProduct.stock}</span>
+              </div>
+
+              <div>
+                <span className="text-muted block mb-0.5">Status</span>
                 <Badge status={viewProduct.isActive ? "active" : "inactive"} />
               </div>
             </div>
@@ -516,6 +704,47 @@ export default function Products() {
         )}
       </Modal>
 
+      {/* Full Screen Zoom Lightbox */}
+      {isZoomOpen && viewProduct?.images?.length > 0 && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-md">
+          <button
+            type="button"
+            onClick={() => setIsZoomOpen(false)}
+            className="absolute top-4 right-4 rounded-full bg-slate-800/80 p-2.5 text-slate-300 hover:bg-red-600 hover:text-white transition"
+          >
+            <X size={20} />
+          </button>
+
+          <div className="relative flex h-full w-full max-w-4xl items-center justify-center">
+            <img
+              src={viewProduct.images[activePreviewIndex]}
+              alt="Full view"
+              className="max-h-[85vh] max-w-full object-contain"
+            />
+
+            {viewProduct.images.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={handlePrevImg}
+                  className="absolute left-2 rounded-full bg-slate-800/80 p-3 text-white hover:bg-indigo-600 transition"
+                >
+                  <ChevronLeft size={24} />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextImg}
+                  className="absolute right-2 rounded-full bg-slate-800/80 p-3 text-white hover:bg-indigo-600 transition"
+                >
+                  <ChevronRight size={24} />
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Confirm Delete Modal */}
       <ConfirmModal
         open={!!deleteTarget}
         onClose={() => setDeleteTarget(null)}

@@ -74,11 +74,16 @@ export const createProduct = asyncHandler(async (req, res) => {
 // @route   PUT /api/products/:id
 // @access  Private (admin)
 export const updateProduct = asyncHandler(async (req, res) => {
-  const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
-    new: true,
-    runValidators: true,
-  });
-  if (!product) return failure(res, 404, "Product not found");
+  const product = await Product.findById(req.params.id);
+
+  if (!product) {
+    return failure(res, 404, "Product not found");
+  }
+
+  Object.assign(product, req.body);
+
+  await product.save();
+
   return success(res, 200, "Product updated successfully", product);
 });
 
