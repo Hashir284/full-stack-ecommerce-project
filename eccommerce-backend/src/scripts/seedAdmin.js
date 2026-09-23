@@ -6,8 +6,8 @@ import User from "../models/User.js";
 import mongoose from "mongoose";
 
 const run = async () => {
-  const { ADMIN_NAME, ADMIN_PASSWORD } = process.env;
-        let ADMIN_EMAIL = 'ahmedraza@email.com'
+  const { ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
+
   if (!ADMIN_NAME || !ADMIN_EMAIL || !ADMIN_PASSWORD) {
     console.error("ADMIN_NAME, ADMIN_EMAIL and ADMIN_PASSWORD must be set in .env");
     process.exit(1);
