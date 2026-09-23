@@ -42,7 +42,7 @@ export default function Sidebar({ open, onClose }) {
           borderColor: "var(--color-surface-border)",
         }}
       >
-        <div className="flex items-center border-b-[0.1px] border-[var(--color-surface-border)] justify-between px-5 py-5">
+        <div className="flex items-center border-b-[1px] border-[var(--color-surface-border)] justify-between px-5 py-5">
           <div className="flex items-center gap-2.5">
             <div
               className="flex h-9 w-9 items-center justify-center rounded-lg"
@@ -64,7 +64,7 @@ export default function Sidebar({ open, onClose }) {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 px-3 py-2">
+        <nav className="flex-1 space-y-1 pt-6 px-3 py-2">
           {navItems.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
