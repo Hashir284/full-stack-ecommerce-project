@@ -115,7 +115,7 @@ export default async function HomePage() {
                     href={`/shop/products/${getProductSlug(spotlight)}`}
                     className="inline-flex rounded-full bg-brand-primary px-6 py-2.5 text-sm font-semibold text-surface-base hover:bg-brand-light"
                   >
-                    Add to bag
+                    Add to Cart
                   </Link>
                   <Link
                     href={`/shop/products/${getProductSlug(spotlight)}`}
