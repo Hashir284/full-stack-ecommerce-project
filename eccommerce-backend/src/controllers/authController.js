@@ -267,8 +267,18 @@ export const resetPassword = asyncHandler(async (req, res) => {
 // @desc    Get currently logged-in user
 // @route   GET /api/auth/me
 // @access  Private
+// @desc    Get currently logged-in user
+// @route   GET /api/auth/me
+// @access  Private
 export const getMe = asyncHandler(async (req, res) => {
-  return success(res, 200, "Current user fetched", req.user);
+  return success(res, 200, "Current user fetched", {
+    id: req.user._id,
+    name: req.user.name,
+    email: req.user.email,
+    role: req.user.role,
+    avatar: req.user.avatar,
+    isGoogleUser: req.user.isGoogleUser || false,
+  });
 });
 
 // @desc    Logout

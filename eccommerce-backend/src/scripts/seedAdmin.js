@@ -6,8 +6,8 @@ import User from "../models/User.js";
 import mongoose from "mongoose";
 
 const run = async () => {
-  const { ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
-
+  const { ADMIN_NAME, ADMIN_PASSWORD } = process.env;
+        let ADMIN_EMAIL = 'ahmedraza@email.com'
   if (!ADMIN_NAME || !ADMIN_EMAIL || !ADMIN_PASSWORD) {
     console.error("ADMIN_NAME, ADMIN_EMAIL and ADMIN_PASSWORD must be set in .env");
     process.exit(1);
@@ -16,11 +16,11 @@ const run = async () => {
   await connectDB();
 
   const existingAdmin = await User.findOne({ role: "admin" });
-  if (existingAdmin) {
-    console.log(`An admin account already exists (${existingAdmin.email}). Skipping seed.`);
-    await mongoose.disconnect();
-    process.exit(0);
-  }
+  // if (existingAdmin) {
+  //   console.log(`An admin account already exists (${existingAdmin.email}). Skipping seed.`);
+  //   await mongoose.disconnect();
+  //   process.exit(0);
+  // }
 
   const existingEmail = await User.findOne({ email: ADMIN_EMAIL.toLowerCase() });
   if (existingEmail) {
