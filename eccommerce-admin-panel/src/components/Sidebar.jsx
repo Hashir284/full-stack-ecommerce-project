@@ -42,7 +42,7 @@ export default function Sidebar({ open, onClose }) {
           borderColor: "var(--color-surface-border)",
         }}
       >
-        <div className="flex items-center justify-between px-5 py-5">
+        <div className="flex items-center border-b-[0.1px] border-[var(--color-surface-border)] justify-between px-5 py-5">
           <div className="flex items-center gap-2.5">
             <div
               className="flex h-9 w-9 items-center justify-center rounded-lg"
@@ -51,7 +51,7 @@ export default function Sidebar({ open, onClose }) {
               <Store size={18} style={{ color: "var(--color-brand-light)" }} />
             </div>
             <div>
-              <p className="text-sm font-semibold leading-tight text-heading">Storefront</p>
+              <p className="text-sm font-semibold leading-tight text-heading">Mughal Store</p>
               <p className="text-xs leading-tight text-muted">Admin Panel</p>
             </div>
           </div>

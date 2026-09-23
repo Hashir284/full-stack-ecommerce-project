@@ -27,7 +27,7 @@ export default function Header({ title, onMenuClick }) {
 
   return (
     <header
-      className="sticky top-0 z-20 flex items-center justify-between border-b px-4 py-3.5 sm:px-6"
+      className="sticky top-0 z-20 flex items-center justify-between border-b px-4 py-4.5 sm:px-6"
       style={{ backgroundColor: "var(--color-surface-card)", borderColor: "var(--color-surface-border)" }}
     >
       <div className="flex items-center gap-3">

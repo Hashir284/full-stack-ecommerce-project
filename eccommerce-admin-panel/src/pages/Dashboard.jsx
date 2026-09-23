@@ -148,7 +148,7 @@ export default function Dashboard() {
           {stats.topSellingProducts?.length ? (
             <div className="divide-y" style={{ borderColor: "var(--color-surface-border)" }}>
               {stats.topSellingProducts.map((p) => (
-                <div key={p.name} className="flex items-center justify-between px-5 py-3.5">
+                <div key={p.name} className="flex items-center justify-between px-5 py-3.5 border-[var(--color-surface-border)]">
                   <p className="truncate text-sm font-medium text-heading">{p.name}</p>
                   <div className="text-right">
                     <p className="text-sm font-medium text-heading">{currency(p.revenue)}</p>
