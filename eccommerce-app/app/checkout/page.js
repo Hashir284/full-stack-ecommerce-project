@@ -30,6 +30,7 @@ export default function CheckoutPage() {
     fullName: "",
     phone: "",
     whatsapp: "",
+    buildingInfo: "",
     addressLine1: "",
     state: "Sindh",
     city: "Karachi",
@@ -104,7 +105,15 @@ export default function CheckoutPage() {
     e.preventDefault();
     setError("");
 
-    const required = ["fullName", "phone", "whatsapp", "addressLine1", "state", "postalCode"];
+    const required = [
+      "fullName",
+      "phone",
+      "whatsapp",
+      "buildingInfo",
+      "addressLine1",
+      "state",
+      "postalCode",
+    ];
     for (const key of required) {
       if (!form[key]?.trim()) {
         setError("Please fill in all required address fields");
@@ -120,40 +129,40 @@ export default function CheckoutPage() {
     setSubmitting(true);
     try {
       const payload = {
-  items: items.map((i) => {
-    // Debug ke liye (temporary)
-    console.log("Cart Item:", i);
+        items: items.map((i) => {
+          // Debug ke liye (temporary)
+          console.log("Cart Item:", i);
 
-    const productId = i.productId || i._id || i.id || i.product;
+          const productId = i.productId || i._id || i.id || i.product;
 
-    return {
-      product: productId,
-      name: i.name,
-      price:
-        i.discountPrice != null &&
-        Number(i.discountPrice) > 0 &&
-        Number(i.discountPrice) < Number(i.price)
-          ? Number(i.discountPrice)
-          : Number(i.price),
-      quantity: Number(i.quantity) || 1,
-      image: i.image || i.images?.[0] || "",
-    };
-  }),
-  shippingAddress: {
-    fullName: form.fullName,
-    phone: form.phone,
-    addressLine1: form.addressLine1,
-    addressLine2: form.whatsapp ? `WhatsApp: ${form.whatsapp}` : "",
-    city: finalCity || form.city,          // ← finalCity use karo
-    state: form.state,
-    postalCode: form.postalCode,
-    country: "Pakistan",
-  },
-  paymentMethod: "cash on delivery",
-  subtotal: Number(subtotal),
-  shipping: Number(shipping),
-  discount: 0,
-};
+          return {
+            product: productId,
+            name: i.name,
+            price:
+              i.discountPrice != null &&
+              Number(i.discountPrice) > 0 &&
+              Number(i.discountPrice) < Number(i.price)
+                ? Number(i.discountPrice)
+                : Number(i.price),
+            quantity: Number(i.quantity) || 1,
+            image: i.image || i.images?.[0] || "",
+          };
+        }),
+        shippingAddress: {
+          fullName: form.fullName,
+          phone: form.phone,
+          addressLine1: `${form.buildingInfo}, ${form.addressLine1}`,
+          addressLine2: form.whatsapp ? `WhatsApp: ${form.whatsapp}` : "",
+          city: finalCity || form.city, // ← finalCity use karo
+          state: form.state,
+          postalCode: form.postalCode,
+          country: "Pakistan",
+        },
+        paymentMethod: "cash on delivery",
+        subtotal: Number(subtotal),
+        shipping: Number(shipping),
+        discount: 0,
+      };
 
       const res = await createOrder(payload, token);
       const order = res.data || res.order || res;
@@ -169,12 +178,12 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 md:py-12">
-      <h1 className="text-3xl font-bold text-[var(--color-content-main,#0B0B0B)] mb-8">Checkout</h1>
+    <div className="container mx-auto px-4 sm:px-5 xl:px-10 py-8 md:pt-6 md:py-11.5">
+      <h1 className="text-3xl font-bold text-[var(--color-content-main,#0B0B0B)] mb-6.5">Checkout</h1>
       <form onSubmit={handleSubmit} className="grid gap-10 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-6">
           <div className="rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] p-6">
-            <h2 className="text-lg font-semibold text-[var(--color-content-main,#0B0B0B)] mb-4">
+            <h2 className="text-lg font-semibold text-[var(--color-content-main,#0B0B0B)] mb-3.5">
               Shipping Address
             </h2>
             {error && (
@@ -194,8 +203,9 @@ export default function CheckoutPage() {
                   name="fullName"
                   value={form.fullName}
                   onChange={handleChange}
+                  placeholder="Enter full name"
                   required
-                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
                 />
               </div>
 
@@ -209,8 +219,9 @@ export default function CheckoutPage() {
                   name="phone"
                   value={form.phone}
                   onChange={handleChange}
+                  placeholder="Enter phone number"
                   required
-                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
                 />
               </div>
 
@@ -224,15 +235,32 @@ export default function CheckoutPage() {
                   name="whatsapp"
                   value={form.whatsapp}
                   onChange={handleChange}
+                  placeholder="Enter WhatsApp number"
                   required
-                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
+                />
+              </div>
+
+              {/* Building / House No / Floor / Street */}
+              <div className="sm:col-span-2">
+                <label htmlFor="buildingInfo" className="block text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
+                  Building / House No / Floor / Street <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
+                </label>
+                <input
+                  id="buildingInfo"
+                  name="buildingInfo"
+                  value={form.buildingInfo}
+                  onChange={handleChange}
+                  placeholder="Please enter"
+                  required
+                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
                 />
               </div>
 
               {/* Address */}
               <div className="sm:col-span-2">
                 <label htmlFor="addressLine1" className="block text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
-                  House No. & Street Address <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
+                  Address <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
                 </label>
                 <input
                   id="addressLine1"
@@ -293,8 +321,9 @@ export default function CheckoutPage() {
                   name="postalCode"
                   value={form.postalCode}
                   onChange={handleChange}
+                  placeholder="Enter postal code"
                   required
-                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-4 py-2.5 text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
                 />
               </div>
 
