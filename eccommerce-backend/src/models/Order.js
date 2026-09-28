@@ -16,14 +16,14 @@ const orderItemSchema = new mongoose.Schema(
 
 const shippingAddressSchema = new mongoose.Schema(
   {
-    fullName: { type: String, required: true },
+    fullName: { type: String, required: true, trim: true },
     phone: { type: String, default: "" },
-    addressLine1: { type: String, required: true },
+    addressLine1: { type: String, required: true, trim: true },
     addressLine2: { type: String, default: "" },
-    city: { type: String, required: true },
+    city: { type: String, required: true, trim: true },
     state: { type: String, default: "" },
     postalCode: { type: String, default: "" },
-    country: { type: String, required: true },
+    country: { type: String, required: true, trim: true },
   },
   { _id: false }
 );
@@ -38,7 +38,7 @@ const orderSchema = new mongoose.Schema(
     items: {
       type: [orderItemSchema],
       validate: {
-        validator: (items) => items.length > 0,
+        validator: (items) => Array.isArray(items) && items.length > 0,
         message: "Order must contain at least one item",
       },
     },
@@ -48,7 +48,7 @@ const orderSchema = new mongoose.Schema(
     total: { type: Number, required: true, min: 0 },
     paymentMethod: {
       type: String,
-      enum: ["cash on delivery", "card", "paypal", "bank_transfer"],
+      enum: ["cash on delivery", "card", "paypal", "bank_transfer", "cod"],
       default: "cash on delivery",
     },
     paymentStatus: {
@@ -71,6 +71,7 @@ const orderSchema = new mongoose.Schema(
 
 orderSchema.index({ orderStatus: 1 });
 orderSchema.index({ paymentStatus: 1 });
+orderSchema.index({ user: 1, createdAt: -1 });
 
 const Order = mongoose.model("Order", orderSchema);
 export default Order;

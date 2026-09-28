@@ -1,10 +1,9 @@
 import Product from "../models/Product.js";
 import { success, failure } from "../utils/apiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import { isNonEmptyString, isPositiveNumber } from "../utils/validate.js";
 
-// @desc    List products (paginated, searchable, filterable)
-// @route   GET /api/products
-// @access  Private (admin)
+// GET /api/products
 export const getProducts = asyncHandler(async (req, res) => {
   const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
   const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 100);
@@ -12,21 +11,18 @@ export const getProducts = asyncHandler(async (req, res) => {
 
   const filter = {};
 
-  if (search) {
+  if (search && String(search).trim()) {
+    const q = String(search).trim();
     filter.$or = [
-      { name: { $regex: search, $options: "i" } },
-      { sku: { $regex: search, $options: "i" } },
-      { brand: { $regex: search, $options: "i" } },
+      { name: { $regex: q, $options: "i" } },
+      { sku: { $regex: q, $options: "i" } },
+      { brand: { $regex: q, $options: "i" } },
     ];
   }
 
-  if (category && category !== "all") {
-    filter.category = category;
-  }
-
+  if (category && category !== "all") filter.category = category;
   if (status === "active") filter.isActive = true;
   if (status === "inactive") filter.isActive = false;
-
   if (stock === "in") filter.stock = { $gt: 0 };
   if (stock === "out") filter.stock = { $lte: 0 };
   if (stock === "low") filter.stock = { $gt: 0, $lte: 10 };
@@ -53,52 +49,142 @@ export const getProducts = asyncHandler(async (req, res) => {
   });
 });
 
-// @desc    Get a single product
-// @route   GET /api/products/:id
-// @access  Private (admin)
+// GET /api/products/:id
 export const getProduct = asyncHandler(async (req, res) => {
   const product = await Product.findById(req.params.id);
   if (!product) return failure(res, 404, "Product not found");
   return success(res, 200, "Product fetched successfully", product);
 });
 
-// @desc    Create a product
-// @route   POST /api/products
-// @access  Private (admin)
+// POST /api/products
 export const createProduct = asyncHandler(async (req, res) => {
-  const product = await Product.create(req.body);
+  const {
+    name,
+    description,
+    price,
+    discountPrice,
+    category,
+    brand,
+    sku,
+    stock,
+    images,
+    isActive,
+  } = req.body;
+
+  if (!isNonEmptyString(name, 1, 200)) {
+    return failure(res, 400, "Product name is required (max 200 chars)");
+  }
+  if (!isNonEmptyString(description, 1, 10000)) {
+    return failure(res, 400, "Description is required");
+  }
+  if (price === undefined || !isPositiveNumber(price) || Number(price) <= 0) {
+    return failure(res, 400, "Valid price is required");
+  }
+  if (!isNonEmptyString(category, 1, 100)) {
+    return failure(res, 400, "Category is required");
+  }
+  if (!isNonEmptyString(sku, 1, 50)) {
+    return failure(res, 400, "SKU is required");
+  }
+  if (stock === undefined || !isPositiveNumber(stock)) {
+    return failure(res, 400, "Valid stock quantity is required");
+  }
+
+  const dPrice = discountPrice !== undefined && discountPrice !== "" ? Number(discountPrice) : 0;
+  if (dPrice > Number(price)) {
+    return failure(res, 400, "Discount price cannot exceed price");
+  }
+
+  const imgs = Array.isArray(images) ? images.filter(Boolean).slice(0, 50) : [];
+  if (imgs.length === 0) {
+    return failure(res, 400, "At least one image is required");
+  }
+
+  const product = await Product.create({
+    name: name.trim(),
+    description: description.trim(),
+    price: Number(price),
+    discountPrice: dPrice,
+    category: category.trim(),
+    brand: brand ? String(brand).trim() : "",
+    sku: String(sku).trim().toUpperCase(),
+    stock: Number(stock),
+    images: imgs,
+    isActive: isActive !== false,
+  });
+
   return success(res, 201, "Product created successfully", product);
 });
 
-// @desc    Update a product
-// @route   PUT /api/products/:id
-// @access  Private (admin)
+// PUT /api/products/:id
 export const updateProduct = asyncHandler(async (req, res) => {
   const product = await Product.findById(req.params.id);
+  if (!product) return failure(res, 404, "Product not found");
 
-  if (!product) {
-    return failure(res, 404, "Product not found");
+  const {
+    name,
+    description,
+    price,
+    discountPrice,
+    category,
+    brand,
+    sku,
+    stock,
+    images,
+    isActive,
+  } = req.body;
+
+  if (name !== undefined) {
+    if (!isNonEmptyString(name, 1, 200)) return failure(res, 400, "Invalid product name");
+    product.name = name.trim();
   }
-
-  Object.assign(product, req.body);
+  if (description !== undefined) {
+    if (!isNonEmptyString(description, 1, 10000)) return failure(res, 400, "Invalid description");
+    product.description = description.trim();
+  }
+  if (price !== undefined) {
+    if (!isPositiveNumber(price) || Number(price) <= 0) return failure(res, 400, "Invalid price");
+    product.price = Number(price);
+  }
+  if (discountPrice !== undefined) {
+    const d = discountPrice === "" || discountPrice === null ? 0 : Number(discountPrice);
+    if (Number.isNaN(d) || d < 0) return failure(res, 400, "Invalid discount price");
+    if (d > product.price) return failure(res, 400, "Discount price cannot exceed price");
+    product.discountPrice = d;
+  }
+  if (category !== undefined) {
+    if (!isNonEmptyString(category, 1, 100)) return failure(res, 400, "Invalid category");
+    product.category = category.trim();
+  }
+  if (brand !== undefined) product.brand = String(brand).trim();
+  if (sku !== undefined) {
+    if (!isNonEmptyString(sku, 1, 50)) return failure(res, 400, "Invalid SKU");
+    product.sku = String(sku).trim().toUpperCase();
+  }
+  if (stock !== undefined) {
+    if (!isPositiveNumber(stock)) return failure(res, 400, "Invalid stock");
+    product.stock = Number(stock);
+  }
+  if (images !== undefined) {
+    if (!Array.isArray(images) || images.filter(Boolean).length === 0) {
+      return failure(res, 400, "At least one image is required");
+    }
+    product.images = images.filter(Boolean).slice(0, 50);
+  }
+  if (isActive !== undefined) product.isActive = Boolean(isActive);
 
   await product.save();
-
   return success(res, 200, "Product updated successfully", product);
 });
 
-// @desc    Delete a product
-// @route   DELETE /api/products/:id
-// @access  Private (admin)
+// DELETE /api/products/:id
 export const deleteProduct = asyncHandler(async (req, res) => {
   const product = await Product.findByIdAndDelete(req.params.id);
   if (!product) return failure(res, 404, "Product not found");
   return success(res, 200, "Product deleted successfully");
 });
 
-// @desc    List distinct categories
-// @route   GET /api/products/categories/list
-// @access  Private (admin)
+// GET /api/products/categories/list
 export const getCategories = asyncHandler(async (req, res) => {
   const categories = await Product.distinct("category");
   return success(res, 200, "Categories fetched successfully", categories);

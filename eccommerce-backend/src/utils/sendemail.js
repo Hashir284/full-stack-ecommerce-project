@@ -2,18 +2,17 @@ import nodemailer from "nodemailer";
 
 const sendEmail = async (options) => {
   const transporter = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 587,
-    secure: false, // Port 587 ke liye false
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port: Number(process.env.SMTP_PORT) || 587,
+    secure: false,
     auth: {
       user: process.env.SMTP_EMAIL,
       pass: process.env.SMTP_PASSWORD,
     },
     tls: {
-      ciphers: "SSLv3",
       rejectUnauthorized: false,
     },
-    connectionTimeout: 10000, // Timeout to prevent infinite hanging
+    connectionTimeout: 10000,
   });
 
   const message = {

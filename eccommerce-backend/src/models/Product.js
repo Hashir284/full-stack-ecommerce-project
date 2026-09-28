@@ -59,6 +59,7 @@ const productSchema = new mongoose.Schema(
     slug: {
       type: String,
       unique: true,
+      sparse: true,
       trim: true,
       lowercase: true,
       index: true,
@@ -71,22 +72,19 @@ const productSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Auto-generate a URL-safe, unique slug from the product name.
-// Existing products (created before this field existed) get one lazily
-// the next time they're saved/updated; new products get one on create.
 productSchema.pre("save", async function generateSlug(next) {
   if (this.slug && !this.isModified("name")) return next();
 
-  const base = this.name
+  const base = (this.name || "product")
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
+    .replace(/(^-|-$)/g, "") || "product";
 
   let candidate = base;
   let suffix = 1;
   const Product = this.constructor;
-  // eslint-disable-next-line no-await-in-loop
+
   while (await Product.findOne({ slug: candidate, _id: { $ne: this._id } })) {
     suffix += 1;
     candidate = `${base}-${suffix}`;

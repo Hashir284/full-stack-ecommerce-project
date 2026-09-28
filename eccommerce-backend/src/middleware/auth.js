@@ -3,8 +3,6 @@ import User from "../models/User.js";
 import { failure } from "../utils/apiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
-// Verifies the JWT sent in the Authorization header and attaches the
-// authenticated user (minus password) to req.user.
 export const protect = asyncHandler(async (req, res, next) => {
   let token;
   const authHeader = req.headers.authorization;
@@ -39,7 +37,6 @@ export const protect = asyncHandler(async (req, res, next) => {
   }
 });
 
-// Restricts a route to specific roles, e.g. authorize("admin")
 export const authorize = (...roles) => (req, res, next) => {
   if (!req.user || !roles.includes(req.user.role)) {
     return failure(res, 403, "You do not have permission to perform this action");

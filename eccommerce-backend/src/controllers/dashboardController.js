@@ -4,9 +4,7 @@ import User from "../models/User.js";
 import { success } from "../utils/apiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
 
-// @desc    Aggregate dashboard statistics
-// @route   GET /api/dashboard/stats
-// @access  Private (admin)
+// GET /api/dashboard/stats
 export const getDashboardStats = asyncHandler(async (req, res) => {
   const [totalOrders, totalProducts, totalUsers] = await Promise.all([
     Order.countDocuments(),
@@ -24,8 +22,6 @@ export const getDashboardStats = asyncHandler(async (req, res) => {
     .populate("user", "name email")
     .sort({ createdAt: -1 })
     .limit(5);
-
-  const recentProducts = await Product.find().sort({ createdAt: -1 }).limit(5);
 
   const topSellingAgg = await Order.aggregate([
     { $unwind: "$items" },
@@ -54,7 +50,6 @@ export const getDashboardStats = asyncHandler(async (req, res) => {
     if (s._id in statusSummary) statusSummary[s._id] = s.count;
   });
 
-  // Revenue for the last 6 months (delivered orders only), oldest first
   const sixMonthsAgo = new Date();
   sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
   sixMonthsAgo.setDate(1);
@@ -94,7 +89,6 @@ export const getDashboardStats = asyncHandler(async (req, res) => {
     totalProducts,
     totalUsers,
     recentOrders,
-    recentProducts,
     topSellingProducts: topSellingAgg.map((t) => ({
       name: t._id,
       totalSold: t.totalSold,

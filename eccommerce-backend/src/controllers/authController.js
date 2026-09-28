@@ -3,34 +3,34 @@ import User from "../models/User.js";
 import generateToken from "../utils/generateToken.js";
 import { success, failure } from "../utils/apiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import { isEmail, isNonEmptyString } from "../utils/validate.js";
 import crypto from "crypto";
 import { OAuth2Client } from "google-auth-library";
 
 const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
-// @desc    Register new user
-// @route   POST /api/auth/register
-// @access  Public
+// POST /api/auth/register
 export const register = asyncHandler(async (req, res) => {
   const { name, email, password } = req.body;
 
-  if (!name || !email || !password) {
-    return failure(res, 400, "Name, email, and password are required");
+  if (!isNonEmptyString(name, 1, 100)) {
+    return failure(res, 400, "Name is required (max 100 characters)");
   }
-
-  if (password.length < 6) {
+  if (!email || !isEmail(email)) {
+    return failure(res, 400, "Valid email is required");
+  }
+  if (!password || typeof password !== "string" || password.length < 6) {
     return failure(res, 400, "Password must be at least 6 characters long");
   }
 
-  const userExists = await User.findOne({ email: email.toLowerCase() });
-
+  const userExists = await User.findOne({ email: email.toLowerCase().trim() });
   if (userExists) {
     return failure(res, 400, "User with this email already exists");
   }
 
   const user = await User.create({
-    name,
-    email: email.toLowerCase(),
+    name: name.trim(),
+    email: email.toLowerCase().trim(),
     password,
     role: "user",
     isActive: true,
@@ -51,13 +51,11 @@ export const register = asyncHandler(async (req, res) => {
   });
 });
 
-// @desc    Google OAuth Login / Signup
-// @route   POST /api/auth/google
-// @access  Public
+// POST /api/auth/google
 export const googleLogin = asyncHandler(async (req, res) => {
   const { idToken } = req.body;
 
-  if (!idToken) {
+  if (!idToken || typeof idToken !== "string") {
     return failure(res, 400, "Google ID Token is required");
   }
 
@@ -67,7 +65,7 @@ export const googleLogin = asyncHandler(async (req, res) => {
       idToken,
       audience: process.env.GOOGLE_CLIENT_ID,
     });
-  } catch (err) {
+  } catch {
     return failure(res, 401, "Invalid Google Token");
   }
 
@@ -83,7 +81,6 @@ export const googleLogin = asyncHandler(async (req, res) => {
     if (!user.isActive) {
       return failure(res, 403, "This account has been deactivated");
     }
-
     if (!user.isGoogleUser) {
       user.isGoogleUser = true;
       if (!user.avatar && picture) user.avatar = picture;
@@ -91,13 +88,12 @@ export const googleLogin = asyncHandler(async (req, res) => {
     }
   } else {
     const randomPassword =
-      Math.random().toString(36).slice(-10) +
-      Math.random().toString(36).slice(-10);
+      Math.random().toString(36).slice(-10) + Math.random().toString(36).slice(-10);
 
     user = await User.create({
-      name,
+      name: name || email.split("@")[0],
       email: email.toLowerCase(),
-      avatar: picture,
+      avatar: picture || "",
       password: randomPassword,
       role: "user",
       isActive: true,
@@ -120,9 +116,7 @@ export const googleLogin = asyncHandler(async (req, res) => {
   });
 });
 
-// @desc    Login admin/user
-// @route   POST /api/auth/login
-// @access  Public
+// POST /api/auth/login
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
@@ -130,7 +124,9 @@ export const login = asyncHandler(async (req, res) => {
     return failure(res, 400, "Email and password are required");
   }
 
-  const user = await User.findOne({ email: email.toLowerCase() }).select("+password");
+  const user = await User.findOne({ email: String(email).toLowerCase().trim() }).select(
+    "+password"
+  );
 
   if (!user) {
     return failure(res, 401, "Invalid email or password");
@@ -168,17 +164,15 @@ export const login = asyncHandler(async (req, res) => {
   });
 });
 
-// @desc    Forgot Password Request
-// @route   POST /api/auth/forgot-password
-// @access  Public
+// POST /api/auth/forgot-password
 export const forgotPassword = asyncHandler(async (req, res) => {
   const { email } = req.body;
 
-  if (!email) {
-    return failure(res, 400, "Email is required");
+  if (!email || !isEmail(email)) {
+    return failure(res, 400, "Valid email is required");
   }
 
-  const user = await User.findOne({ email: email.toLowerCase() });
+  const user = await User.findOne({ email: email.toLowerCase().trim() });
 
   if (!user) {
     return failure(res, 404, "No account found with that email");
@@ -195,7 +189,6 @@ export const forgotPassword = asyncHandler(async (req, res) => {
   const resetToken = crypto.randomBytes(32).toString("hex");
   user.resetPasswordToken = crypto.createHash("sha256").update(resetToken).digest("hex");
   user.resetPasswordExpire = Date.now() + 10 * 60 * 1000;
-
   await user.save({ validateBeforeSave: false });
 
   const resetUrl = `${process.env.FRONTEND_URL || "http://localhost:3000"}/auth/reset-password?token=${resetToken}`;
@@ -216,28 +209,23 @@ export const forgotPassword = asyncHandler(async (req, res) => {
       subject: "Mughal Store - Password Reset",
       message,
     });
-
     return success(res, 200, "Password reset link sent to your email");
-  } catch (err) {
+  } catch {
     user.resetPasswordToken = undefined;
     user.resetPasswordExpire = undefined;
     await user.save({ validateBeforeSave: false });
-
     return failure(res, 500, "Email could not be sent. Please try again.");
   }
 });
 
-// @desc    Reset Password with Token
-// @route   POST /api/auth/reset-password
-// @access  Public
+// POST /api/auth/reset-password
 export const resetPassword = asyncHandler(async (req, res) => {
   const { token, newPassword } = req.body;
 
-  if (!token || !newPassword) {
-    return failure(res, 400, "Token and new password are required");
+  if (!token || typeof token !== "string") {
+    return failure(res, 400, "Token is required");
   }
-
-  if (newPassword.length < 6) {
+  if (!newPassword || typeof newPassword !== "string" || newPassword.length < 6) {
     return failure(res, 400, "Password must be at least 6 characters long");
   }
 
@@ -252,24 +240,15 @@ export const resetPassword = asyncHandler(async (req, res) => {
     return failure(res, 400, "Invalid or expired reset token");
   }
 
-  // Password modify ho raha hai, pre('save') middleware isey hash kar dega
   user.password = newPassword;
-  
-  // Clear token fields
   user.resetPasswordToken = undefined;
   user.resetPasswordExpire = undefined;
-
   await user.save();
 
   return success(res, 200, "Password reset successful. You can now log in.");
 });
 
-// @desc    Get currently logged-in user
-// @route   GET /api/auth/me
-// @access  Private
-// @desc    Get currently logged-in user
-// @route   GET /api/auth/me
-// @access  Private
+// GET /api/auth/me
 export const getMe = asyncHandler(async (req, res) => {
   return success(res, 200, "Current user fetched", {
     id: req.user._id,
@@ -277,38 +256,46 @@ export const getMe = asyncHandler(async (req, res) => {
     email: req.user.email,
     role: req.user.role,
     avatar: req.user.avatar,
+    phone: req.user.phone || "",
     isGoogleUser: req.user.isGoogleUser || false,
   });
 });
 
-// @desc    Logout
-// @route   POST /api/auth/logout
-// @access  Private
+// POST /api/auth/logout
 export const logout = asyncHandler(async (req, res) => {
   return success(res, 200, "Logged out successfully");
 });
 
-// @desc    Update profile
-// @route   PUT /api/auth/profile
-// @access  Private
+// PUT /api/auth/profile
 export const updateProfile = asyncHandler(async (req, res) => {
   const { name, avatar, phone } = req.body;
 
   const user = await User.findById(req.user._id);
   if (!user) return failure(res, 404, "User not found");
 
-  if (name !== undefined) user.name = name;
-  if (avatar !== undefined) user.avatar = avatar;
-  if (phone !== undefined) user.phone = phone;
+  if (name !== undefined) {
+    if (!isNonEmptyString(name, 1, 100)) {
+      return failure(res, 400, "Name must be 1–100 characters");
+    }
+    user.name = name.trim();
+  }
+  if (avatar !== undefined) user.avatar = String(avatar).slice(0, 500);
+  if (phone !== undefined) user.phone = String(phone).slice(0, 30);
 
   await user.save();
 
-  return success(res, 200, "Profile updated successfully", user);
+  return success(res, 200, "Profile updated successfully", {
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    avatar: user.avatar,
+    phone: user.phone,
+    isGoogleUser: user.isGoogleUser || false,
+  });
 });
 
-// @desc    Change password (Logged in users)
-// @route   PUT /api/auth/change-password
-// @access  Private
+// PUT /api/auth/change-password
 export const changePassword = asyncHandler(async (req, res) => {
   const { currentPassword, newPassword } = req.body;
 
@@ -323,7 +310,7 @@ export const changePassword = asyncHandler(async (req, res) => {
   if (!currentPassword || !newPassword) {
     return failure(res, 400, "Current and new password are required");
   }
-  if (newPassword.length < 6) {
+  if (typeof newPassword !== "string" || newPassword.length < 6) {
     return failure(res, 400, "New password must be at least 6 characters");
   }
 

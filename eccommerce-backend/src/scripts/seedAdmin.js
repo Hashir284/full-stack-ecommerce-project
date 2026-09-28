@@ -1,5 +1,3 @@
-// Creates the first admin account from environment variables.
-// Safe to run multiple times - it only creates an admin if none exists.
 import "dotenv/config";
 import connectDB from "../config/db.js";
 import User from "../models/User.js";
@@ -15,16 +13,9 @@ const run = async () => {
 
   await connectDB();
 
-  const existingAdmin = await User.findOne({ role: "admin" });
-  // if (existingAdmin) {
-  //   console.log(`An admin account already exists (${existingAdmin.email}). Skipping seed.`);
-  //   await mongoose.disconnect();
-  //   process.exit(0);
-  // }
-
   const existingEmail = await User.findOne({ email: ADMIN_EMAIL.toLowerCase() });
   if (existingEmail) {
-    console.log(`A user with email ${ADMIN_EMAIL} already exists. Promoting to admin.`);
+    console.log(`User ${ADMIN_EMAIL} exists. Promoting to admin.`);
     existingEmail.role = "admin";
     existingEmail.isActive = true;
     await existingEmail.save();
