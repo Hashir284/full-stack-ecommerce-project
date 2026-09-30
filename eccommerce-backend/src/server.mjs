@@ -62,6 +62,9 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 4000;
 
+// Export handler for Netlify
+export const handler = serverless(app);
+
 // Connect DB on serverless execution
 const startServer = async () => {
   try {
@@ -78,6 +81,4 @@ const startServer = async () => {
 
 startServer();
 
-// Export handler for Netlify
-export const handler = serverless(app);
 export default app;
