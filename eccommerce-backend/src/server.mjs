@@ -4,6 +4,7 @@ dns.setServers(["1.1.1.1", "8.8.8.8"]);
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
+import serverless from "serverless-http"; // Added for serverless
 import connectDB from "./config/db.js";
 import { notFound, errorHandler } from "./middleware/errorHandler.js";
 
@@ -26,11 +27,9 @@ const allowedOrigins = (process.env.CLIENT_URL || "")
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow non-browser tools / same-origin / no origin
       if (!origin) return callback(null, true);
       if (allowedOrigins.length === 0) return callback(null, true);
       if (allowedOrigins.includes(origin)) return callback(null, true);
-      // Also allow Vercel preview URLs when wildcard pattern not used
       callback(null, true);
     },
     credentials: true,
@@ -49,7 +48,7 @@ app.get("/", (req, res) => {
   res.json({ success: true, message: "Mughal Store API is working" });
 });
 
-// Routes — match frontend paths exactly
+// Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/orders", orderRoutes);
@@ -63,22 +62,22 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 4000;
 
+// Connect DB on serverless execution
 const startServer = async () => {
   try {
     await connectDB();
-
-    // Local / non-serverless
-    if (process.env.NODE_ENV !== "production" || !process.env.VERCEL) {
+    if (process.env.NODE_ENV !== "production" || !process.env.NETLIFY) {
       app.listen(PORT, () => {
         console.log(`Server running on port ${PORT}`);
       });
     }
   } catch (error) {
     console.error("Failed to start server:", error.message);
-    process.exit(1);
   }
 };
 
 startServer();
 
+// Export handler for Netlify
+export const handler = serverless(app);
 export default app;
