@@ -24,8 +24,7 @@ export const errorHandler = (err, req, res, next) => {
     statusCode = 400;
     const field = Object.keys(err.keyValue || {})[0];
     message = field ? `${field} already exists` : "Duplicate field value";
-  }
-
+}
   if (process.env.NODE_ENV !== "production") {
     console.error(err.stack || err);
   }
