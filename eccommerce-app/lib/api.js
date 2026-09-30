@@ -159,4 +159,17 @@ export async function cancelOrder(id, token) {
   });
 }
 
+// ─── Store Settings ─────────────────────────────────────
+export async function getStoreSettings() {
+  return request("/store/settings");
+}
+
+export async function updateStoreSettings(payload, token) {
+  return request("/store/settings", {
+    method: "PUT",
+    body: JSON.stringify(payload),
+    token,
+  });
+}
+
 export { API_URL };

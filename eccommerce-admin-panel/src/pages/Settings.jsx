@@ -200,6 +200,8 @@ function StoreTab() {
     storeEmail: "",
     primaryPhone: "",
     secondaryPhone: "",
+    whatsappOne: "",
+    whatsappTwo: "",
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -214,6 +216,8 @@ function StoreTab() {
             storeEmail: data.data.storeEmail || "",
             primaryPhone: data.data.primaryPhone || "",
             secondaryPhone: data.data.secondaryPhone || "",
+            whatsappOne: data.data.whatsappOne || "",
+            whatsappTwo: data.data.whatsappTwo || "",
           });
         }
       } catch (err) {
@@ -306,6 +310,36 @@ function StoreTab() {
             placeholder="+1 (555) 987-6543"
             value={store.secondaryPhone}
             onChange={(e) => setStore({ ...store, secondaryPhone: e.target.value })}
+            disabled={saving}
+          />
+        </div>
+
+        {/* WhatsApp One */}
+        <div>
+          <label className="mb-2 block text-sm font-medium text-[var(--color-content-main)]">
+            WhatsApp Number 1
+          </label>
+          <input
+            type="text"
+            className="input-field w-full"
+            placeholder="+1 (555) 111-2222"
+            value={store.whatsappOne}
+            onChange={(e) => setStore({ ...store, whatsappOne: e.target.value })}
+            disabled={saving}
+          />
+        </div>
+
+        {/* WhatsApp Two */}
+        <div>
+          <label className="mb-2 block text-sm font-medium text-[var(--color-content-main)]">
+            WhatsApp Number 2
+          </label>
+          <input
+            type="text"
+            className="input-field w-full"
+            placeholder="+1 (555) 333-4444"
+            value={store.whatsappTwo}
+            onChange={(e) => setStore({ ...store, whatsappTwo: e.target.value })}
             disabled={saving}
           />
         </div>

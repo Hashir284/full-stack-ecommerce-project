@@ -13,17 +13,20 @@ export const getStoreSettings = asyncHandler(async (req, res) => {
 
 // PUT /api/store/settings
 export const updateStoreSettings = asyncHandler(async (req, res) => {
-  const { storeName, storeEmail, primaryPhone, secondaryPhone } = req.body;
+  const { storeName, storeEmail, primaryPhone, secondaryPhone, whatsappOne, whatsappTwo } = req.body;
 
   let settings = await StoreSetting.findOne();
   if (!settings) {
     settings = new StoreSetting({});
   }
 
-  if (storeName !== undefined) settings.storeName = String(storeName).slice(0, 120);
-  if (storeEmail !== undefined) settings.storeEmail = String(storeEmail).slice(0, 120);
-  if (primaryPhone !== undefined) settings.primaryPhone = String(primaryPhone).slice(0, 30);
-  if (secondaryPhone !== undefined) settings.secondaryPhone = String(secondaryPhone).slice(0, 30);
+  // Optional fields handling (allows clearing out or partial updates)
+  settings.storeName = storeName !== undefined ? String(storeName).slice(0, 120) : settings.storeName;
+  settings.storeEmail = storeEmail !== undefined ? String(storeEmail).slice(0, 120) : settings.storeEmail;
+  settings.primaryPhone = primaryPhone !== undefined ? String(primaryPhone).slice(0, 30) : settings.primaryPhone;
+  settings.secondaryPhone = secondaryPhone !== undefined ? String(secondaryPhone).slice(0, 30) : settings.secondaryPhone;
+  settings.whatsappOne = whatsappOne !== undefined ? String(whatsappOne).slice(0, 30) : settings.whatsappOne;
+  settings.whatsappTwo = whatsappTwo !== undefined ? String(whatsappTwo).slice(0, 30) : settings.whatsappTwo;
 
   const updated = await settings.save();
   return success(res, 200, "Store settings updated successfully", updated);
