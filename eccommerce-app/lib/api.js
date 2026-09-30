@@ -69,17 +69,12 @@ export async function forgotPassword(email) {
   });
 }
 
-export const resetPassword = async (token, newPassword) => {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
-
-  const res = await fetch(`${API_URL}/auth/reset-password`, {
+export async function resetPassword(token, newPassword) {
+  return request("/auth/reset-password", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ token, newPassword }), // Ab token function parameter se aayega
+    body: JSON.stringify({ token, newPassword }),
   });
-
-  return res.json();
-};
+}
 
 export async function getMe(token) {
   return request("/auth/me", { token });
