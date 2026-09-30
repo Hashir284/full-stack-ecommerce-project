@@ -89,10 +89,10 @@ function ProfileTab({ user, updateUser }) {
         <p className="mt-1 text-xs text-muted">Email cannot be changed here.</p>
       </div>
 
-      <div>
+      {/* <div>
         <label className="mb-1.5 block text-sm font-medium text-body">Phone</label>
         <input className="input-field" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+1 555 000 0000" disabled={saving} />
-      </div>
+      </div> */}
 
       <div className="flex justify-end border-t pt-4" style={{ borderColor: "var(--color-surface-border)" }}>
         <button type="submit" className="btn-primary" disabled={saving}>
