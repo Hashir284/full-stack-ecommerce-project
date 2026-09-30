@@ -5,7 +5,7 @@ export const metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="container mx-auto px-4 py-9 md:pt-10 md:py-[61px] max-w-4xl">
+    <div className="container mx-auto px-4 py-10 md:pt-10 md:py-[61px] max-w-4xl">
       {/* Header Section */}
       <div className="mb-9 text-center">
         <p className="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-brand-light">

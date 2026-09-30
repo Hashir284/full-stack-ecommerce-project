@@ -57,7 +57,7 @@ export default function RootLayout({ children }) {
         <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}>
         <Providers>
           <Header />
-          <main className="flex-1 pb-16 lg:pb-0">{children}</main>
+          <main className="flex-1 pb-1 lg:pb-0">{children}</main>
           <Footer />
           <MobileBottomNav />
         </Providers>
