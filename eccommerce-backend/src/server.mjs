@@ -60,10 +60,9 @@ app.use("/api/store", settingRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 4000;
-
 // Export handler for Netlify
 export const handler = serverless(app);
+const PORT = process.env.PORT || 4000;
 
 // Connect DB on serverless execution
 const startServer = async () => {
