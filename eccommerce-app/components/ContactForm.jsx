@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Button from "./Button";
 
-export default function ContactForm() {
+export default function ContactForm({email}) {
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -40,7 +40,7 @@ export default function ContactForm() {
       );
       const subject = encodeURIComponent(form.subject || "Mughal Store inquiry");
       // Optional: user can still use mailto; we show success in UI
-      window.location.href = `mailto:support@mughalstore.com?subject=${subject}&body=${body}`;
+      window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
       setStatus("ok");
       setForm({ name: "", email: "", phone: "", subject: "", message: "" });
     } catch {
@@ -61,7 +61,7 @@ export default function ContactForm() {
       )}
       {status === "ok" && (
         <div className="rounded-xl bg-accent-success-soft px-4 py-3 text-sm text-accent-success">
-          Thank you. Your message is ready — complete sending in your email app, or write to us at support@mughalstore.com.
+          Thank you. Your message is ready — complete sending in your email app, or write to us at {email}.
         </div>
       )}
 

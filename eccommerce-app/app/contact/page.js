@@ -211,7 +211,7 @@ export default function ContactPage() {
           {/* Contact Form Section */}
           <div className="rounded-2xl border border-surface-border bg-surface-card p-6 md:p-8 lg:col-span-3">
             <h2 className="mb-6 text-lg font-semibold text-content-main">Send a message</h2>
-            <ContactForm />
+            <ContactForm email={store.storeEmail}/>
           </div>
         </div>
       </div>
