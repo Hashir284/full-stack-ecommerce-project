@@ -47,7 +47,7 @@ async function connectDB() {
       bufferCommands: false, // Yeh buffering timeout rokne mein madad karta hai
     };
 
-    cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongoose) => {
+    cached.promise = await mongoose.connect(MONGODB_URI, opts).then((mongoose) => {
       return mongoose;
     });
   }
