@@ -44,10 +44,10 @@ async function connectDB() {
 
   if (!cached.promise) {
     const opts = {
-      bufferCommands: false, // Yeh buffering timeout rokne mein madad karta hai
+      bufferCommands: true, // Yeh buffering timeout rokne mein madad karta hai
     };
 
-    cached.promise = await mongoose.connect(MONGODB_URI, opts).then((mongoose) => {
+    cached.promise = mongoose.connect(MONGODB_URI, opts).then((mongoose) => {
       return mongoose;
     });
   }
