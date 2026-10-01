@@ -299,7 +299,7 @@ export const updateProfile = asyncHandler(async (req, res) => {
 export const changePassword = asyncHandler(async (req, res) => {
   const { currentPassword, newPassword } = req.body;
 
-  if (req.user.isGoogleUser) {
+  if (req.user.isGoogleUser && req.user.role.toLowerCase() !== "admin") {
     return failure(
       res,
       400,
