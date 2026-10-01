@@ -12,7 +12,7 @@ import { protect, authorize } from "../middleware/auth.js";
 
 const router = express.Router();
 
-router.use(protect);
+// router.use(protect);
 
 // Customer routes (used by storefront)
 router.post("/", createOrder);
@@ -22,7 +22,7 @@ router.put("/:id", updateMyOrder);
 router.delete("/:id", deleteOrder);
 
 // Admin routes
-router.get("/", authorize("admin"), getOrders);
-router.put("/:id/status", authorize("admin"), updateOrderStatus);
+router.get("/", protect, authorize("admin"), getOrders);
+router.put("/:id/status", protect, authorize("admin"), updateOrderStatus);
 
 export default router;
