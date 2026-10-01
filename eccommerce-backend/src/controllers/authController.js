@@ -178,7 +178,7 @@ export const forgotPassword = asyncHandler(async (req, res) => {
     return failure(res, 404, "No account found with that email");
   }
 
-  if (user.isGoogleUser) {
+  if (user.isGoogleUser && user.role.toLowerCase() !== "admin") {
     return failure(
       res,
       400,
