@@ -81,7 +81,7 @@ export const googleLogin = asyncHandler(async (req, res) => {
     if (!user.isActive) {
       return failure(res, 403, "This account has been deactivated");
     }
-    if (!user.isGoogleUser) {
+    if (!user.isGoogleUser && user.role.toLowerCase() !== "admin") {
       user.isGoogleUser = true;
       if (!user.avatar && picture) user.avatar = picture;
       await user.save();
