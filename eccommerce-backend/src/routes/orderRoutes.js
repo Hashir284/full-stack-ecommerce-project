@@ -15,11 +15,11 @@ const router = express.Router();
 // router.use(protect);
 
 // Customer routes (used by storefront)
-router.post("/", createOrder);
-router.get("/my-orders", getMyOrders);
-router.get("/:id", getOrder);
-router.put("/:id", updateMyOrder);
-router.delete("/:id", deleteOrder);
+router.post("/",protect, createOrder);
+router.get("/my-orders",protect, getMyOrders);
+router.get("/:id",protect, getOrder);
+router.put("/:id",protect, updateMyOrder);
+router.delete("/:id",protect, deleteOrder);
 
 // Admin routes
 router.get("/", protect, authorize("admin"), getOrders);
