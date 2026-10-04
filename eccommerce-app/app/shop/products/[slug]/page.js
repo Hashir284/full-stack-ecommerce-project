@@ -139,6 +139,12 @@ export default function ProductDetailPage() {
     setTimeout(() => setAdded(false), 2000);
   };
 
+  const handleBuyNow = () => {
+    if (outOfStock) return;
+    addItem(product, qty);
+    router.push("/cart");
+  };
+
   const handleWish = async () => {
     if (!isAuthenticated) {
       router.push("/auth/login?redirect=/shop/products/" + slug);
@@ -327,6 +333,13 @@ export default function ProductDetailPage() {
               className="min-w-[140px]"
             >
               {added ? "Added to Cart" : "Add to Cart"}
+            </Button>
+            <Button
+              onClick={handleBuyNow}
+              disabled={outOfStock}
+              className="min-w-[110px] bg-brand-primary text-white hover:bg-brand-dark"
+            >
+              Buy Now
             </Button>
             <Button
               variant="outline"

@@ -54,6 +54,7 @@ async function connectDB() {
 
   try {
     cached.conn = await cached.promise;
+    console.log(`MongoDB connected: ${cached.conn.connection.host}/${cached.conn.connection.name}`);
   } catch (e) {
     cached.promise = null;
     throw e;
