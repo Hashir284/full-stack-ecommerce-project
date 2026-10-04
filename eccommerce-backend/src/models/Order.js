@@ -73,5 +73,6 @@ orderSchema.index({ orderStatus: 1 });
 orderSchema.index({ paymentStatus: 1 });
 orderSchema.index({ user: 1, createdAt: -1 });
 
-const Order = mongoose.model("Order", orderSchema);
-export default Order;
+// const Order = mongoose.model("Order", orderSchema);
+// export default Order;
+export default mongoose.models.Order || mongoose.model("Order", orderSchema);

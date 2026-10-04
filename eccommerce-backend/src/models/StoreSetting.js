@@ -12,4 +12,5 @@ const storeSettingSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.model("StoreSetting", storeSettingSchema);
+// export default mongoose.model("StoreSetting", storeSettingSchema);
+export default mongoose.models.StoreSetting || mongoose.model("StoreSetting", storeSettingSchema);

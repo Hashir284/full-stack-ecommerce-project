@@ -95,5 +95,6 @@ productSchema.pre("save", async function generateSlug(next) {
 
 productSchema.index({ name: "text", description: "text", brand: "text" });
 
-const Product = mongoose.model("Product", productSchema);
-export default Product;
+// const Product = mongoose.model("Product", productSchema);
+// export default Product;
+export default mongoose.models.Product || mongoose.model("Product", productSchema);
