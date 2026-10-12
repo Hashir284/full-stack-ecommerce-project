@@ -12,6 +12,7 @@ import {
   addToWishlist,
   removeFromWishlist,
 } from "../controllers/wishlistController.js";
+import { createProductReview } from "../controllers/productController.js";
 
 const router = express.Router();
 
@@ -26,5 +27,7 @@ router.get("/spotlight", getSpotlightProduct);
 router.get("/wishlist", protect, getWishlist);
 router.post("/wishlist/:productId", protect, addToWishlist);
 router.delete("/wishlist/:productId", protect, removeFromWishlist);
+
+router.route('/:id/reviews').post(protect, createProductReview);
 
 export default router;

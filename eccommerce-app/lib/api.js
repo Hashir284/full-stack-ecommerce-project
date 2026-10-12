@@ -172,4 +172,13 @@ export async function updateStoreSettings(payload, token) {
   });
 }
 
+export async function addProductReview(productId, reviewData) {
+  const token = typeof window !== "undefined" ? localStorage.getItem("mughal_token") : null;
+  return request(`/shop/${productId}/reviews`, {
+    method: "POST",
+    body: JSON.stringify(reviewData),
+    token,
+  });
+}
+
 export { API_URL };

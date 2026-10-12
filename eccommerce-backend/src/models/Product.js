@@ -1,5 +1,32 @@
 import mongoose from "mongoose";
 
+const reviewSchema = new mongoose.Schema(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    name: {
+      type: String,
+      required: [true, "Reviewer name is required"],
+      trim: true,
+    },
+    rating: {
+      type: Number,
+      required: [true, "Rating is required"],
+      min: [1, "Rating must be at least 1"],
+      max: [5, "Rating cannot exceed 5"],
+    },
+    comment: {
+      type: String,
+      required: [true, "Review comment is required"],
+      trim: true,
+    },
+  },
+  { timestamps: true }
+);
+
 const productSchema = new mongoose.Schema(
   {
     name: {
@@ -68,6 +95,20 @@ const productSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    // New Review Fields Added
+    reviews: [reviewSchema],
+    rating: {
+      type: Number,
+      required: true,
+      default: 0,
+      min: 0,
+      max: 5,
+    },
+    numReviews: {
+      type: Number,
+      required: true,
+      default: 0,
+    },
   },
   { timestamps: true }
 );
@@ -75,11 +116,12 @@ const productSchema = new mongoose.Schema(
 productSchema.pre("save", async function generateSlug(next) {
   if (this.slug && !this.isModified("name")) return next();
 
-  const base = (this.name || "product")
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "") || "product";
+  const base =
+    (this.name || "product")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "") || "product";
 
   let candidate = base;
   let suffix = 1;
@@ -95,6 +137,4 @@ productSchema.pre("save", async function generateSlug(next) {
 
 productSchema.index({ name: "text", description: "text", brand: "text" });
 
-// const Product = mongoose.model("Product", productSchema);
-// export default Product;
-export default mongoose.models.Product || mongoose.model("Product", productSchema);
+export default mongoose.models.Product || mongoose.model("Product", productSchema);  
