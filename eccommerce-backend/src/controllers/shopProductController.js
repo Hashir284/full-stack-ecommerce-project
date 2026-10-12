@@ -3,6 +3,99 @@ import { success, failure } from "../utils/apiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { isObjectId } from "../utils/validate.js";
 
+// @desc    Get all reviews across all products in the shop
+// @route   GET /api/shop/reviews
+// @access  Private/Admin
+export const getAllStoreReviews = asyncHandler(async (req, res) => {
+  const products = await Product.find({ "reviews.0": { $exists: true } }).select("name reviews category");
+  
+  let allReviews = [];
+  products.forEach((product) => {
+    product.reviews.forEach((review) => {
+      allReviews.push({
+        _id: review._id,
+        productId: product._id,
+        productName: product.name,
+        category: product.category,
+        name: review.name,
+        rating: review.rating,
+        comment: review.comment,
+        user: review.user,
+        createdAt: review.createdAt || review._id.getTimestamp(),
+      });
+    });
+  });
+
+  // Sort by latest reviews first
+  allReviews.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  return success(res, 200, "All store reviews fetched successfully", allReviews);
+});
+
+// @desc    Update a specific review
+// @route   PUT /api/shop/reviews/:productId/:reviewId
+// @access  Private/Admin
+export const updateStoreReview = asyncHandler(async (req, res) => {
+  const { productId, reviewId } = req.params;
+  const { rating, comment } = req.body;
+
+  const product = await Product.findById(productId);
+  if (!product) return failure(res, 404, "Product not found");
+
+  const review = product.reviews.id(reviewId);
+  if (!review) return failure(res, 404, "Review not found");
+
+  if (rating !== undefined) {
+    const numRating = Number(rating);
+    if (numRating < 1 || numRating > 5) {
+      return failure(res, 400, "Rating must be between 1 and 5");
+    }
+    review.rating = numRating;
+  }
+
+  if (comment !== undefined) {
+    if (!String(comment).trim()) {
+      return failure(res, 400, "Comment cannot be empty");
+    }
+    review.comment = String(comment).trim();
+  }
+
+  // Recalculate product average rating
+  product.rating =
+    product.reviews.reduce((acc, item) => item.rating + acc, 0) /
+    product.reviews.length;
+
+  await product.save();
+  return success(res, 200, "Review updated successfully", review);
+});
+
+// @desc    Delete a specific review
+// @route   DELETE /api/shop/reviews/:productId/:reviewId
+// @access  Private/Admin
+export const deleteStoreReview = asyncHandler(async (req, res) => {
+  const { productId, reviewId } = req.params;
+
+  const product = await Product.findById(productId);
+  if (!product) return failure(res, 404, "Product not found");
+
+  const review = product.reviews.id(reviewId);
+  if (!review) return failure(res, 404, "Review not found");
+
+  product.reviews.pull(reviewId);
+  product.numReviews = product.reviews.length;
+
+  if (product.reviews.length > 0) {
+    product.rating =
+      product.reviews.reduce((acc, item) => item.rating + acc, 0) /
+      product.reviews.length;
+  } else {
+    product.rating = 0;
+  }
+
+  await product.save();
+  return success(res, 200, "Review deleted successfully");
+});
+
 /**
  * Public storefront product endpoints.
  * Accepts frontend query params as sent by ecommerce-app (no frontend changes).

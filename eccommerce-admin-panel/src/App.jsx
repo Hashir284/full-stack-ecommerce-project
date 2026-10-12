@@ -10,6 +10,7 @@ import Products from "./pages/Products";
 import Orders from "./pages/Orders";
 import Users from "./pages/Users";
 import Settings from "./pages/Settings";
+import ProductManagePage from "./pages/Reviews";
 
 export default function App() {
   return (
@@ -42,6 +43,7 @@ export default function App() {
             <Route path="/products" element={<Products />} />
             <Route path="/orders" element={<Orders />} />
             <Route path="/users" element={<Users />} />
+            <Route path="/userreview" element={<ProductManagePage />} />
             <Route path="/settings" element={<Settings />} />
           </Route>
 

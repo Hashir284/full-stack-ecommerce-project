@@ -8,6 +8,7 @@ import {
   LogOut,
   Store,
   X,
+  MessageSquare,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
@@ -16,6 +17,7 @@ const navItems = [
   { to: "/products", label: "Products", icon: Package },
   { to: "/orders", label: "Orders", icon: ShoppingCart },
   { to: "/users", label: "Users", icon: Users },
+  { to: "/userreview", label: "User Reviews", icon: MessageSquare },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 

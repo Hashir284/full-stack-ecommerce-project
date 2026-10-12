@@ -1,11 +1,14 @@
 import express from "express";
-import { protect } from "../middleware/auth.js";
+import { authorize, protect } from "../middleware/auth.js";
 import {
   getPublicProducts,
   getPublicProductBySlug,
   getPublicCategories,
   getPublicCategoryProducts,
   getSpotlightProduct,
+  getAllStoreReviews,
+  updateStoreReview,
+  deleteStoreReview,
 } from "../controllers/shopProductController.js";
 import {
   getWishlist,
@@ -29,5 +32,12 @@ router.post("/wishlist/:productId", protect, addToWishlist);
 router.delete("/wishlist/:productId", protect, removeFromWishlist);
 
 router.route('/:id/reviews').post(protect, createProductReview);
+
+router.route("/reviews")
+  .get(protect, authorize("admin"), getAllStoreReviews);              // Get all store reviews
+
+router.route("/reviews/:productId/:reviewId")
+  .put(protect, authorize("admin"), updateStoreReview)                // Update a review
+  .delete(protect, authorize("admin"), deleteStoreReview);            // Delete a review
 
 export default router;
