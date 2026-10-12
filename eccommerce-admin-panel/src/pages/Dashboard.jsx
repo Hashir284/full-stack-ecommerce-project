@@ -22,6 +22,7 @@ import StatCard from "../components/StatCard";
 import Badge from "../components/Badge";
 import { CardSkeleton, Skeleton } from "../components/Skeleton";
 import EmptyState from "../components/EmptyState";
+import { Link } from "react-router-dom";
 
 // Hardcoded PKR Currency Formatter Function
 const currency = (n) => {
@@ -78,12 +79,30 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Total Revenue" value={currency(stats.totalRevenue)} icon={Banknote} accent="var(--color-accent-success)" />
         <StatCard label="Total Orders" value={stats.totalOrders} icon={ShoppingCart} accent="var(--color-brand-primary)" />
         <StatCard label="Total Products" value={stats.totalProducts} icon={Package} accent="var(--color-accent-info)" />
         <StatCard label="Total Users" value={stats.totalUsers} icon={UsersIcon} accent="var(--color-accent-warning)" />
-      </div>
+      </div> */}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <Link to="/orders" className="block">
+    <StatCard label="Total Revenue" value={currency(stats.totalRevenue)} icon={Banknote} accent="var(--color-accent-success)" />
+  </Link>
+  
+  <Link to="/orders" className="block">
+    <StatCard label="Total Orders" value={stats.totalOrders} icon={ShoppingCart} accent="var(--color-brand-primary)" />
+  </Link>
+  
+  <Link to="/products" className="block">
+    <StatCard label="Total Products" value={stats.totalProducts} icon={Package} accent="var(--color-accent-info)" />
+  </Link>
+  
+  <Link to="/users" className="block">
+    <StatCard label="Total Users" value={stats.totalUsers} icon={UsersIcon} accent="var(--color-accent-warning)" />
+  </Link>
+</div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="card p-5">
