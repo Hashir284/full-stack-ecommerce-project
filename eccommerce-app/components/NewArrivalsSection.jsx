@@ -51,7 +51,7 @@ export default function NewArrivalsSection({ newArrivals = [] }) {
   return (
     <section 
       aria-labelledby="new-arrivals-heading"
-      className="relative overflow-hidden bg-[#12110D] py-12 md:py-20 text-white border-t border-[#C89D2A]/20"
+      className="relative overflow-hidden bg-[#12110D] py-8 sm:py-10 md:py-14 text-white border-t border-[#C89D2A]/20"
     >
       {/* Background Soft Glow */}
       <div 
@@ -65,11 +65,9 @@ export default function NewArrivalsSection({ newArrivals = [] }) {
         <div className="mb-6 sm:mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             {/* Image Matched Tag */}
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.25em] text-[#C89D2A] mb-1.5">
-              <span>OUR HANDPICKED</span>
-              <span className="h-px w-6 bg-[#C89D2A]" />
-            </div>
-
+            <p className="mb-1.5 sm:mb-2 text-[11px] sm:text-sm font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-primary)]">
+              — Our Handpicked —
+            </p>
             <h2 
               id="new-arrivals-heading"
               className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white"

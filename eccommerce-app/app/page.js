@@ -64,7 +64,7 @@ export default async function HomePage() {
     {/* Soft Golden Background Light */}
     <div className="absolute top-1/2 left-0 -translate-y-1/2 w-80 h-80 bg-[var(--color-brand-soft)] blur-[120px] rounded-full pointer-events-none" />
 
-    <div className="grid md:grid-cols-12 items-stretch max-h-[420px]">
+    <div className="grid md:grid-cols-12 items-stretch sm:max-h-[420px]">
       
       {/* Left Image Section (7 Cols) */}
       <div className="md:col-span-5 relative bg-[var(--color-surface-hover)] min-h-[320px] md:min-h-[420px] overflow-hidden group">
@@ -138,14 +138,14 @@ export default async function HomePage() {
           <div className="grid grid-cols-2 gap-3">
             <Link
               href={`/shop/products/${getProductSlug(spotlight)}`}
-              className="flex items-center justify-center rounded-xl bg-[var(--color-brand-primary)] py-3 px-4 text-xs font-extrabold text-black uppercase tracking-wider transition-all duration-300 hover:bg-[var(--color-brand-hover)] shadow-md active:scale-95"
+              className="flex items-center justify-center rounded-xl text-nowrap bg-[var(--color-brand-primary)] py-3 px-4 text-xs font-extrabold text-white uppercase tracking-wider transition-all duration-300 hover:bg-[var(--color-brand-hover)] shadow-md active:scale-95"
             >
               Add to Cart
             </Link>
             
             <Link
               href={`/shop/products/${getProductSlug(spotlight)}`}
-              className="flex items-center justify-center rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface-card)] py-3 px-4 text-xs font-bold text-[var(--color-content-main)] uppercase tracking-wider transition-all duration-300 hover:border-[var(--color-brand-primary)] hover:bg-[var(--color-surface-hover)] active:scale-95"
+              className="flex items-center justify-center rounded-xl text-nowrap border border-[var(--color-surface-border)] bg-[var(--color-surface-card)] py-3 px-4 text-xs font-bold text-[var(--color-content-main)] uppercase tracking-wider transition-all duration-300 hover:border-[var(--color-brand-primary)] hover:bg-[var(--color-surface-hover)] active:scale-95"
             >
               View Details
             </Link>
