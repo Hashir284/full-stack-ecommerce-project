@@ -1,127 +1,139 @@
-"use client";
+'use client';
 
-import { useState } from "react";
 import Link from "next/link";
-import { useCart } from "@/contexts/CartContext";
-import { formatPrice, getDiscountPercent, getProductSlug, getImageUrl, hasProductDiscount } from "@/lib/utils";
 import ProductImage from "./ProductImage";
+import {
+  formatPrice,
+  getDiscountPercent,
+  getProductSlug,
+  getImageUrl,
+  hasProductDiscount,
+} from "@/lib/utils";
 
 export default function SpotlightSection({ spotlight }) {
-  const { addItem } = useCart();
-  const [added, setAdded] = useState(false);
-
-  if (!spotlight || !spotlight._id) return null;
+  if (!spotlight) return null;
 
   const slug = getProductSlug(spotlight);
+  const href = `/shop/products/${slug}`;
   const imageUrl = getImageUrl(spotlight.images);
   const hasDiscount = hasProductDiscount(spotlight.price, spotlight.discountPrice);
-  const discountPct = hasDiscount ? getDiscountPercent(spotlight.price, spotlight.discountPrice) : 0;
-  const isOutOfStock = !spotlight.stock || spotlight.stock <= 0;
-
-  const handleAddToCart = () => {
-    if (isOutOfStock) return;
-    addItem(spotlight, 1);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1500);
-  };
+  const discountPct = hasDiscount
+    ? getDiscountPercent(spotlight.price, spotlight.discountPrice)
+    : 0;
 
   return (
-    <section className="container mx-auto px-4 py-12 md:py-16">
-      <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#141414] shadow-2xl transition-all duration-300 hover:border-brand-primary/30">
-        <div className="grid grid-cols-1 md:grid-cols-2">
-          
-          {/* Image Box */}
-          <div className="relative aspect-square w-full overflow-hidden bg-[#0D0C0A] md:aspect-auto md:min-h-[440px]">
-            {/* Badges */}
-            <div className="absolute left-4 top-4 z-10 flex flex-col gap-2">
-              {hasDiscount && discountPct > 0 && (
-                <span className="rounded-full bg-brand-primary px-3 py-1 text-xs font-bold text-black uppercase tracking-wider shadow-md">
-                  -{discountPct}% OFF
-                </span>
-              )}
-              {isOutOfStock && (
-                <span className="rounded-md bg-black/80 px-2.5 py-1 text-xs font-semibold text-content-sub uppercase tracking-wide border border-white/10">
-                  Out of Stock
-                </span>
-              )}
-            </div>
+    <section
+      aria-labelledby="spotlight-heading"
+      className="container mx-auto px-4 py-8 md:py-12"
+    >
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[var(--color-surface-border)] bg-[var(--color-surface-card)] p-4 sm:p-6 lg:p-8 shadow-[0_15px_45px_-10px_rgba(212,175,55,0.12)]">
+        
+        {/* Production Ambient Lighting Effect */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-[var(--color-brand-soft)] blur-[120px]"
+        />
 
-            <Link href={`/shop/products/${slug}`} className="block h-full w-full">
+        <div className="grid md:grid-cols-12 gap-6 lg:gap-8 items-center relative z-10">
+          
+          {/* Image Stage Container */}
+          <div className="md:col-span-5 relative aspect-[4/3] md:aspect-square w-full overflow-hidden rounded-xl sm:rounded-2xl bg-[var(--color-surface-hover)] border border-[var(--color-surface-border)]/50 group">
+            <Link href={href} tabIndex={-1} className="block h-full w-full">
               <ProductImage
                 src={imageUrl}
-                alt={spotlight.name || "Spotlight Product"}
+                alt={spotlight.name || "Spotlight product"}
                 fill
                 variant="gallery"
-                className="object-cover transition-transform duration-700 hover:scale-105"
+                priority
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
               />
             </Link>
+
+            {/* Status Badge */}
+            <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 rounded-full bg-[var(--color-surface-card)]/90 backdrop-blur-md border border-[var(--color-surface-border)] px-3 py-1 shadow-sm">
+              <span
+                aria-hidden="true"
+                className="h-2 w-2 rounded-full bg-[var(--color-brand-primary)] animate-pulse"
+              />
+              <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[var(--color-brand-primary)]">
+                In The Spotlight
+              </span>
+            </div>
           </div>
 
-          {/* Product Details Content */}
-          <div className="flex flex-col justify-center p-6 sm:p-8 md:p-12 lg:p-14">
-            
-            {/* Tagline */}
-            <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-brand-primary">
-              <span className="h-0.5 w-6 bg-brand-primary/60"></span>
-              <span>IN THE SPOTLIGHT</span>
-            </div>
-
-            {spotlight.brand && (
-              <p className="mb-1 text-xs uppercase tracking-wider text-content-sub/80 font-medium">
-                {spotlight.brand}
-              </p>
-            )}
-
-            <Link href={`/shop/products/${slug}`}>
-              <h3 className="text-2xl font-extrabold text-white transition-colors hover:text-brand-primary md:text-3xl lg:text-4xl">
-                {spotlight.name}
-              </h3>
-            </Link>
-
-            {spotlight.description && (
-              <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-content-sub">
-                {spotlight.description}
-              </p>
-            )}
-
-            {/* Price Box */}
-            <div className="mt-6 flex flex-wrap items-baseline gap-3">
-              {hasDiscount ? (
-                <>
-                  <span className="text-2xl sm:text-3xl font-extrabold text-brand-primary">
-                    {formatPrice(spotlight.discountPrice)}
+          {/* Details & Action Panel */}
+          <div className="md:col-span-7 flex flex-col justify-between h-full">
+            <div>
+              {/* Brand Header */}
+              {spotlight.brand && (
+                <div className="flex items-center gap-2 mb-2">
+                  <span
+                    aria-hidden="true"
+                    className="h-px w-6 bg-[var(--color-brand-primary)]"
+                  />
+                  <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[var(--color-content-muted)]">
+                    {spotlight.brand}
                   </span>
-                  <span className="text-sm sm:text-base text-content-sub/60 line-through">
-                    {formatPrice(spotlight.price)}
-                  </span>
-                </>
-              ) : (
-                <span className="text-2xl sm:text-3xl font-extrabold text-brand-primary">
-                  {formatPrice(spotlight.price)}
-                </span>
+                </div>
+              )}
+
+              {/* Product Title */}
+              <Link href={href} className="group/title block">
+                <h2
+                  id="spotlight-heading"
+                  className="text-xl sm:text-2xl lg:text-3xl font-black text-[var(--color-content-main)] tracking-tight leading-snug transition-colors group-hover/title:text-[var(--color-brand-primary)]"
+                >
+                  {spotlight.name}
+                </h2>
+              </Link>
+
+              {/* Description */}
+              {spotlight.description && (
+                <p className="mt-3 text-xs sm:text-sm leading-relaxed text-[var(--color-content-sub)] line-clamp-3">
+                  {spotlight.description}
+                </p>
               )}
             </div>
 
-            {/* Action Buttons */}
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handleAddToCart}
-                disabled={isOutOfStock}
-                className="inline-flex cursor-pointer items-center justify-center rounded-xl bg-brand-primary px-7 py-3 text-sm font-bold text-black transition-all hover:bg-brand-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {added ? "Added to Bag!" : isOutOfStock ? "Out of Stock" : "Add to Bag"}
-              </button>
+            {/* Pricing & CTA Buttons */}
+            <div className="mt-6 pt-4 border-t border-[var(--color-surface-border)]/50">
+              <div className="flex items-baseline gap-3 mb-4 flex-wrap">
+                <span className="text-2xl sm:text-3xl font-black text-[var(--color-brand-primary)]">
+                  {formatPrice(hasDiscount ? spotlight.discountPrice : spotlight.price)}
+                </span>
 
-              <Link
-                href={`/shop/products/${slug}`}
-                className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 px-7 py-3 text-sm font-semibold text-white transition-all hover:border-brand-primary hover:bg-brand-primary/10 hover:text-brand-primary"
-              >
-                View Details
-              </Link>
+                {hasDiscount && (
+                  <>
+                    <span className="text-xs sm:text-sm font-semibold text-[var(--color-content-muted)] line-through">
+                      {formatPrice(spotlight.price)}
+                    </span>
+                    <span className="ml-auto rounded-full bg-[var(--color-accent-danger-soft)] border border-[var(--color-accent-danger)]/30 px-2.5 py-0.5 text-[10px] font-black text-[var(--color-accent-danger)] uppercase tracking-wider">
+                      SAVE {discountPct}%
+                    </span>
+                  </>
+                )}
+              </div>
+
+              {/* CTAs */}
+              <div className="flex gap-3 flex-wrap sm:flex-nowrap">
+                <Link
+                  href={href}
+                  className="flex-1 inline-flex items-center justify-center rounded-xl bg-[var(--color-brand-primary)] py-3 px-5 text-xs sm:text-sm font-extrabold text-black uppercase tracking-wider transition-all duration-300 hover:bg-[var(--color-brand-hover)] shadow-md shadow-[var(--color-brand-primary)]/20 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand-primary)]"
+                >
+                  Add to Cart
+                </Link>
+
+                <Link
+                  href={href}
+                  className="inline-flex items-center justify-center rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface-base)] py-3 px-5 text-xs sm:text-sm font-bold text-[var(--color-content-main)] uppercase tracking-wider transition-all duration-300 hover:border-[var(--color-brand-primary)] hover:bg-[var(--color-surface-hover)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand-primary)]"
+                >
+                  View Details
+                </Link>
+              </div>
             </div>
 
           </div>
+
         </div>
       </div>
     </section>

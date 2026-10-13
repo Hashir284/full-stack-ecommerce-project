@@ -14,6 +14,7 @@ import {
 import HeroSection from "@/components/HeroSection";
 import CategorySection from "@/components/CategorySection";
 import FeaturedSection from "@/components/FeaturedSection";
+import { Spotlight } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -57,77 +58,106 @@ export default async function HomePage() {
 
       {/* ── Spotlight ── */}
       {spotlight && spotlight._id && (
-        <section className="container mx-auto px-4 py-16 md:py-20">
-          <div className="overflow-hidden rounded-3xl border border-surface-border bg-surface-card">
-            <div className="grid md:grid-cols-2">
-              <div className="relative aspect-square bg-[#0D0C0A] md:aspect-auto md:min-h-[420px]">
-                <ProductImage
-                  src={getImageUrl(spotlight.images)}
-                  alt={spotlight.name}
-                  fill
-                  variant="gallery"
-                  className="object-cover"
-                />
-              </div>
-              <div className="flex flex-col justify-center p-8 md:p-12 lg:p-14">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-brand-light">
-                  In the spotlight
-                </p>
-                {spotlight.brand && (
-                  <p className="mb-1 text-xs uppercase tracking-wider text-content-muted">
-                    {spotlight.brand}
-                  </p>
-                )}
-                <h3 className="text-2xl font-bold text-content-main md:text-3xl">
-                  {spotlight.name}
-                </h3>
-                {spotlight.description && (
-                  <p className="mt-4 line-clamp-4 text-sm leading-relaxed text-content-sub">
-                    {spotlight.description}
-                  </p>
-                )}
-                <div className="mt-6 flex flex-wrap items-baseline gap-3">
-                  {hasProductDiscount(spotlight.price, spotlight.discountPrice) ? (
-                    <>
-                      <span className="text-2xl font-bold text-content-main">
-                        {formatPrice(spotlight.discountPrice)}
-                      </span>
-                      <span className="text-content-muted line-through">
-                        {formatPrice(spotlight.price)}
-                      </span>
-                      <span className="text-xs font-semibold text-accent-danger">
-                        -
-                        {getDiscountPercent(
-                          spotlight.price,
-                          spotlight.discountPrice
-                        )}
-                        %
-                      </span>
-                    </>
-                  ) : (
-                    <span className="text-2xl font-bold text-content-main">
-                      {formatPrice(spotlight.price)}
-                    </span>
-                  )}
-                </div>
-                <div className="mt-8 flex flex-wrap gap-3">
-                  <Link
-                    href={`/shop/products/${getProductSlug(spotlight)}`}
-                    className="inline-flex rounded-full bg-brand-primary px-6 py-2.5 text-sm font-semibold text-surface-base hover:bg-brand-light"
-                  >
-                    Add to Cart
-                  </Link>
-                  <Link
-                    href={`/shop/products/${getProductSlug(spotlight)}`}
-                    className="inline-flex rounded-full border border-surface-border px-6 py-2.5 text-sm font-medium text-content-main hover:border-brand-primary hover:text-brand-light"
-                  >
-                    View details
-                  </Link>
-                </div>
-              </div>
-            </div>
+        <section className="max-w-7xl mx-auto px-4 py-12 md:py-16">
+  <div className="relative overflow-hidden rounded-[2rem] border border-[var(--color-surface-border)] bg-[var(--color-surface-card)] shadow-[0_20px_50px_rgba(0,0,0,0.06)]">
+    
+    {/* Soft Golden Background Light */}
+    <div className="absolute top-1/2 left-0 -translate-y-1/2 w-80 h-80 bg-[var(--color-brand-soft)] blur-[120px] rounded-full pointer-events-none" />
+
+    <div className="grid md:grid-cols-12 items-stretch max-h-[420px]">
+      
+      {/* Left Image Section (7 Cols) */}
+      <div className="md:col-span-5 relative bg-[var(--color-surface-hover)] min-h-[320px] md:min-h-[420px] overflow-hidden group">
+        <ProductImage
+          src={getImageUrl(spotlight.images)}
+          alt={spotlight.name}
+          fill
+          variant="gallery"
+          className="object- transition-transform duration-700 ease-out group-hover:scale-100"
+        />
+
+        {/* Floating Discount Tag */}
+        {hasProductDiscount(spotlight.price, spotlight.discountPrice) && (
+          <div className="absolute top-5 left-5 z-10 rounded-2xl bg-black/80 backdrop-blur-md border border-white/10 px-3.5 py-1.5 text-xs font-black text-[var(--color-brand-primary)] uppercase tracking-wider shadow-lg">
+            SAVE {getDiscountPercent(spotlight.price, spotlight.discountPrice)}%
           </div>
-        </section>
+        )}
+      </div>
+
+      {/* Right Content Section (5 Cols) */}
+      <div className="md:col-span-7 flex flex-col justify-between p-7 sm:p-10 lg:p-12 bg-gradient-to-b from-[var(--color-surface-card)] to-[var(--color-surface-base)]">
+        
+        <div>
+          {/* Header Subtitle */}
+          <div className="flex items-center gap-2 mb-3">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-brand-primary)] animate-pulse" />
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.25em] text-[var(--color-brand-primary)]">
+              Spotlight Piece
+            </span>
+          </div>
+
+          {spotlight.brand && (
+            <p className="text-xs font-bold uppercase tracking-widest text-[var(--color-content-muted)] mb-1">
+              {spotlight.brand}
+            </p>
+          )}
+
+          <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[var(--color-content-main)] tracking-tight leading-snug">
+            {spotlight.name}
+          </h3>
+
+          {spotlight.description && (
+            <p className="mt-3.5 text-xs sm:text-sm leading-relaxed text-[var(--color-content-sub)] line-clamp-3">
+              {spotlight.description}
+            </p>
+          )}
+        </div>
+
+        {/* Bottom Section: Price & Actions */}
+        <div className="mt-8 pt-6 border-t border-[var(--color-surface-border)]/50">
+          
+          {/* Price Layout */}
+          <div className="flex items-baseline gap-3 mb-6">
+            {hasProductDiscount(spotlight.price, spotlight.discountPrice) ? (
+              <>
+                <span className="text-3xl font-black text-[var(--color-brand-primary)]">
+                  {formatPrice(spotlight.discountPrice)}
+                </span>
+                <span className="text-sm font-semibold text-[var(--color-content-muted)] line-through">
+                  {formatPrice(spotlight.price)}
+                </span>
+              </>
+            ) : (
+              <span className="text-3xl font-black text-[var(--color-brand-primary)]">
+                {formatPrice(spotlight.price)}
+              </span>
+            )}
+          </div>
+
+          {/* Action Buttons */}
+          <div className="grid grid-cols-2 gap-3">
+            <Link
+              href={`/shop/products/${getProductSlug(spotlight)}`}
+              className="flex items-center justify-center rounded-xl bg-[var(--color-brand-primary)] py-3 px-4 text-xs font-extrabold text-black uppercase tracking-wider transition-all duration-300 hover:bg-[var(--color-brand-hover)] shadow-md active:scale-95"
+            >
+              Add to Cart
+            </Link>
+            
+            <Link
+              href={`/shop/products/${getProductSlug(spotlight)}`}
+              className="flex items-center justify-center rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface-card)] py-3 px-4 text-xs font-bold text-[var(--color-content-main)] uppercase tracking-wider transition-all duration-300 hover:border-[var(--color-brand-primary)] hover:bg-[var(--color-surface-hover)] active:scale-95"
+            >
+              View Details
+            </Link>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</section>
       )}
 
       {/* ── New arrivals ── */}
@@ -135,7 +165,7 @@ export default async function HomePage() {
 
       {/* ── Why us ── */}
       <section className="border-t border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] py-12 md:py-16 text-[var(--color-content-main,#0B0B0B)]">
-  <div className="container mx-auto px-4">
+  <div className="container max-w-[1450px] mx-auto px-4">
     {/* Section Header */}
     <div className="mb-10 text-left">
       <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand-hover,#B8941F)]">
