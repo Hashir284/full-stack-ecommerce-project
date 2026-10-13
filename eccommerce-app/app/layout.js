@@ -21,25 +21,26 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 //       "Premium jewelry, fragrances & handcrafted accessories inspired by Mughal royalty.",
 //   },
 //   twitter: {
-//     card: "summary_large_image",
-//     title: "Mughal Store",
-//     description: "Luxury Mughal heritage e-commerce.",
-//   },
-// };
-
-export const metadata = {
-  title: "Mughal Store | Premium Jewelry & Accessories",
-  description:
+  //     card: "summary_large_image",
+  //     title: "Mughal Store",
+  //     description: "Luxury Mughal heritage e-commerce.",
+  //   },
+  // };
+  
+  export const metadata = {
+    title: "Mughal Store | Premium Jewelry & Accessories",
+    description:
     "Shop premium jewelry, attars and accessories at Mughal Store.",
-
-  keywords: [
-    "Mughal Store",
-    "jewelry Pakistan",
-    "premium jewelry",
-    "attars",
-    "accessories",
-  ],
-
+    
+    keywords: [
+      "Mughal Store",
+      "jewelry Pakistan",
+      "premium jewelry",
+      "attars",
+      "accessories",
+    ],
+    
+    viewport: "width=device-width, initial-scale=1, maximum-scale=1",
   openGraph: {
     title: "Mughal Store | Premium Jewelry & Accessories",
     description:

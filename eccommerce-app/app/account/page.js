@@ -9,7 +9,7 @@ import Button from "@/components/Button";
 // Stable Skeleton Loader (Exact matching dimensions to prevent layout shifts)
 function AccountSkeleton() {
   return (
-    <div className="container mx-auto max-w-7xl px-3 sm:px-5 xl:px-10 py-6 md:pt-5 md:py-8 animate-pulse overflow-x-hidden">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 animate-pulse">
       <div className="h-8 w-44 bg-[var(--color-surface-hover)] rounded-lg mb-6" />
       <div className="grid gap-6 md:grid-cols-3 items-start">
         {/* Profile Card Skeleton */}
@@ -31,10 +31,10 @@ function AccountSkeleton() {
         <div className="md:col-span-2 space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {Array.from({ length: 2 }).map((_, i) => (
-              <div key={i} className="rounded-2xl border border-[var(--color-surface-border)]/60 bg-[var(--color-surface-card)] p-5 h-[92px] w-full" />
+              <div key={i} className="rounded-2xl border border-[var(--color-surface-border)]/60 bg-[var(--color-surface-card)] p-5 h-24 w-full" />
             ))}
           </div>
-          <div className="rounded-2xl border border-[var(--color-surface-border)]/60 bg-[var(--color-surface-card)] p-5 sm:p-6 h-[140px] w-full" />
+          <div className="rounded-2xl border border-[var(--color-surface-border)]/60 bg-[var(--color-surface-card)] p-5 sm:p-6 h-36 w-full" />
         </div>
       </div>
     </div>
@@ -58,18 +58,18 @@ export default function AccountPage() {
   if (!user) return null;
 
   return (
-    <div className="container mx-auto max-w-7xl px-3 sm:px-5 xl:px-10 py-6 md:pt-4 md:py-8 overflow-x-hidden text-[var(--color-content-main)]">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 text-[var(--color-content-main)]">
       <h1 className="text-2xl sm:text-3xl font-bold text-[var(--color-content-main)] mb-6">My Account</h1>
       
       <div className="grid gap-6 md:grid-cols-3 items-start">
         
         {/* Profile Card Section */}
         <div className="md:col-span-1 rounded-2xl border border-[var(--color-surface-border)]/60 bg-[var(--color-surface-card)] p-5 sm:p-6 shadow-xs space-y-5">
-          <div className="flex items-center gap-3.5 border-b border-[var(--color-surface-border)]/40 pb-5">
+          <div className="flex items-center gap-3.5 border-b border-[var(--color-surface-border)]/40 pb-5 min-w-0">
             <div className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-[var(--color-brand-soft)] text-[var(--color-brand-light)] text-lg sm:text-xl font-extrabold shrink-0 border border-[var(--color-brand-primary)]/30">
               {(user.name || "U").charAt(0).toUpperCase()}
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="font-bold text-sm sm:text-base text-[var(--color-content-main)] truncate">
                 {user.name}
               </p>
@@ -84,7 +84,7 @@ export default function AccountPage() {
             <Link href="/wishlist" className="block w-full">
               <Button className="w-full h-11 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 rounded-xl">
                 <svg
-                  className="w-4 h-4 text-[var(--panel-header)]"
+                  className="w-4 h-4 text-[var(--panel-header)] shrink-0"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -114,7 +114,7 @@ export default function AccountPage() {
         </div>
 
         {/* Dynamic Context & Quick Links */}
-        <div className="md:col-span-2 space-y-6">
+        <div className="md:col-span-2 space-y-6 min-w-0">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               {
@@ -131,9 +131,9 @@ export default function AccountPage() {
               <Link
                 key={card.href}
                 href={card.href}
-                className="rounded-2xl border border-[var(--color-surface-border)]/60 bg-[var(--color-surface-card)] p-5 transition-all hover:border-[var(--color-brand-primary)]/50 hover:shadow-sm block group cursor-pointer"
+                className="rounded-2xl border border-[var(--color-surface-border)]/60 bg-[var(--color-surface-card)] p-5 transition-all hover:border-[var(--color-brand-primary)]/50 hover:shadow-sm block group cursor-pointer min-w-0"
               >
-                <h3 className="font-bold text-sm sm:text-base text-[var(--color-content-main)] group-hover:text-[var(--color-brand-hover)] transition-colors mb-1">
+                <h3 className="font-bold text-sm sm:text-base text-[var(--color-content-main)] group-hover:text-[var(--color-brand-hover)] transition-colors mb-1 truncate">
                   {card.title}
                 </h3>
                 <p className="text-xs sm:text-sm text-[var(--color-content-sub)] line-clamp-2">
@@ -145,26 +145,24 @@ export default function AccountPage() {
 
           {/* Previous Orders Banner Section */}
           <section className="rounded-2xl border border-[var(--color-surface-border)]/60 bg-[var(--color-surface-card)] p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex items-baseline justify-between gap-4">
-              <div>
-                <h2 className="text-lg sm:text-xl font-bold text-[var(--color-content-main)]">
-                  Previous Orders
-                </h2>
-                <p className="text-xs sm:text-sm text-[var(--color-content-muted)] mt-0.5">
-                  Track shipment status, view past receipts, and manage history.
-                </p>
-              </div>
+            <div>
+              <h2 className="text-lg sm:text-xl font-bold text-[var(--color-content-main)]">
+                Previous Orders
+              </h2>
+              <p className="text-xs sm:text-sm text-[var(--color-content-muted)] mt-0.5">
+                Track shipment status, view past receipts, and manage history.
+              </p>
             </div>
             
             <Link
               href="/account/orders"
-              className="rounded-xl border border-[var(--color-surface-border)]/80 bg-[var(--color-surface-base)] p-4 w-full flex items-center justify-between gap-3 text-xs sm:text-sm transition-all hover:border-[var(--color-brand-primary)] group cursor-pointer"
+              className="rounded-xl border border-[var(--color-surface-border)]/80 bg-[var(--color-surface-base)] p-4 w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs sm:text-sm transition-all hover:border-[var(--color-brand-primary)] group cursor-pointer"
             >
-              <span className="font-medium text-[var(--color-content-sub)] group-hover:text-[var(--color-content-main)] transition-colors truncate">
+              <span className="font-medium text-[var(--color-content-sub)] group-hover:text-[var(--color-content-main)] transition-colors line-clamp-1">
                 View full order history and track shipments...
               </span>
               
-              <span className="inline-flex items-center justify-center px-5 py-2 bg-[var(--color-brand-primary)] text-[var(--panel-header)] text-xs sm:text-sm font-bold rounded-lg shadow-xs hover:bg-[var(--color-brand-hover)] transition-colors shrink-0">
+              <span className="inline-flex items-center justify-center w-full sm:w-auto px-4 py-2 bg-[var(--color-brand-primary)] text-[var(--panel-header)] text-xs sm:text-sm font-bold rounded-lg shadow-xs hover:bg-[var(--color-brand-hover)] transition-colors shrink-0">
                 Go &rarr;
               </span>
             </Link>
