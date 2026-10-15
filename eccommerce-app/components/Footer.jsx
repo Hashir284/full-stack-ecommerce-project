@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { FaYoutube, FaInstagram, FaTiktok, FaFacebookF } from "react-icons/fa";
 
 const footerLinks = {
   Company: [
@@ -15,6 +16,13 @@ const footerLinks = {
     { href: "/terms", label: "Terms & Conditions" },
   ],
 };
+
+const socialLinks = [
+  { href: "https://youtube.com", label: "YouTube", icon: FaYoutube },
+  { href: "https://instagram.com", label: "Instagram", icon: FaInstagram },
+  { href: "https://tiktok.com", label: "TikTok", icon: FaTiktok },
+  { href: "https://facebook.com", label: "Facebook", icon: FaFacebookF },
+];
 
 export default function Footer() {
   const pathname = usePathname();
@@ -36,6 +44,22 @@ export default function Footer() {
               Luxury Mughal heritage e-commerce. Premium jewelry, fragrances, attars and
               handcrafted accessories inspired by royal tradition.
             </p>
+
+            {/* Social Media Links via .map() */}
+            <div className="mt-4 flex items-center space-x-3">
+              {socialLinks.map(({ href, label, icon: Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-surface-hover,#EBE7DD)] text-[var(--color-content-sub,#5F5F5F)] transition hover:border-[var(--color-brand-primary,#D4AF37)] hover:text-[var(--color-brand-primary,#D4AF37)]"
+                >
+                  <Icon className="h-4 w-4" />
+                </a>
+              ))}
+            </div>
           </div>
 
           {Object.entries(footerLinks).map(([title, links]) => (
