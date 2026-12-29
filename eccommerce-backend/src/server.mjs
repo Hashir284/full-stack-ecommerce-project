@@ -1,5 +1,5 @@
-import dns from "node:dns";
-dns.setServers(["1.1.1.1", "8.8.8.8"]);
+// import dns from "node:dns";
+// dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 import "dotenv/config";
 import express from "express";
@@ -69,7 +69,7 @@ const startServer = async () => {
   try {
     await connectDB();
     if (process.env.NODE_ENV !== "production" || !process.env.NETLIFY) {
-      app.listen(PORT, () => {
+      app.listen(PORT, "0.0.0.0", () => {
         console.log(`Server running on port ${PORT}`);
       });
     }
