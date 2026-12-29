@@ -33,7 +33,27 @@ const orderSchema = new mongoose.Schema(
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      required: false,
+      default: null,
+    },
+    email: {
+      type: String,
+      // Required for all new orders and for guest orders. Legacy user
+      // orders created before this field existed can still be saved/updated.
+      required: function requiredEmail() {
+        return this.isNew || !this.user;
+      },
+      lowercase: true,
+      trim: true,
+    },
+    guestId: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    isGuest: {
+      type: Boolean,
+      default: false,
     },
     items: {
       type: [orderItemSchema],
@@ -72,6 +92,7 @@ const orderSchema = new mongoose.Schema(
 orderSchema.index({ orderStatus: 1 });
 orderSchema.index({ paymentStatus: 1 });
 orderSchema.index({ user: 1, createdAt: -1 });
+orderSchema.index({ email: 1, createdAt: -1 });
 
 // const Order = mongoose.model("Order", orderSchema);
 // export default Order;

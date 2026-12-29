@@ -5,10 +5,13 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Button from "@/components/Button";
 import LoadingSpinner from "@/components/LoadingSpinner";
+import { useAuth } from "@/contexts/AuthContext";
 
 function SuccessContent() {
   const params = useSearchParams();
+  const { isAuthenticated } = useAuth();
   const id = params.get("id");
+  const email = params.get("email");
 
   return (
     <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center px-4 py-16 text-center">
@@ -18,16 +21,32 @@ function SuccessContent() {
         </svg>
       </div>
       <h1 className="text-3xl font-bold text-content-main mb-2">Order Placed!</h1>
-      <p className="text-content-sub mb-2 max-w-md">
-        Thank you for your purchase. We will process your order shortly.
+      <p className="text-content-sub mb-4 max-w-md">
+        Thank you for your order. We will process it shortly.
       </p>
-      {id && (
-        <p className="text-sm text-content-muted mb-8">
-          Order ID: <span className="font-mono text-content-main">{id}</span>
-        </p>
-      )}
-      <div className="flex flex-wrap gap-4 justify-center">
+
+      <div className="mb-6 w-full max-w-md rounded-xl border border-[var(--color-surface-border)] bg-[var(--color-surface-card)] p-4 text-left text-sm space-y-2">
         {id && (
+          <p className="text-content-muted">
+            Order ID:{" "}
+            <span className="font-mono font-semibold text-content-main break-all">{id}</span>
+          </p>
+        )}
+        {email && (
+          <p className="text-content-muted">
+            Confirmation email:{" "}
+            <span className="font-semibold text-content-main break-all">{email}</span>
+          </p>
+        )}
+        <p className="text-xs text-content-muted pt-1">
+          {isAuthenticated
+            ? "This order is saved to your account. You can view it in My Orders."
+            : "Keep your Order ID and email safe. Use them to track this order or contact support."}
+        </p>
+      </div>
+
+      <div className="flex flex-wrap gap-4 justify-center">
+        {id && isAuthenticated && (
           <Link href={`/account/orders/${id}`}>
             <Button variant="primary">View Order</Button>
           </Link>

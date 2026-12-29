@@ -11,6 +11,7 @@ const STATUS_STYLES = {
   inactive: { bg: "var(--color-accent-danger-soft)", text: "var(--color-accent-danger)" },
   admin: { bg: "var(--color-brand-soft)", text: "var(--color-brand-light)" },
   user: { bg: "var(--color-surface-hover)", text: "var(--color-content-sub)" },
+  Guest: { bg: "var(--color-accent-warning-soft)", text: "var(--color-accent-warning)" },
 };
 
 export default function Badge({ status }) {

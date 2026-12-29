@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
 import { createOrder } from "@/lib/api";
-import { formatPrice, estimateShipping } from "@/lib/utils";
+import { formatPrice } from "@/lib/utils";
 import Button from "@/components/Button";
 
 // Pakistan Provinces & Cities Data
@@ -19,6 +19,25 @@ const PROVINCE_CITIES = {
   "Azad Jammu & Kashmir": ["Muzaffarabad", "Mirpur", "Rawalakot"],
 };
 
+const GUEST_KEY = "mughal_guest_id";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const getGuestId = () => {
+  if (typeof window === "undefined") return "";
+  try {
+    let id = localStorage.getItem(GUEST_KEY);
+    if (!id) {
+      id =
+        (typeof crypto !== "undefined" && crypto.randomUUID && crypto.randomUUID()) ||
+        `guest-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem(GUEST_KEY, id);
+    }
+    return id;
+  } catch {
+    return "";
+  }
+};
+
 export default function CheckoutPage() {
   const { isAuthenticated, token, user, loading: authLoading } = useAuth();
   const { items, subtotal, clearCart, hydrated } = useCart();
@@ -27,6 +46,7 @@ export default function CheckoutPage() {
 
   const [form, setForm] = useState({
     fullName: "",
+    email: "",
     phone: "",
     whatsapp: "",
     buildingInfo: "",
@@ -46,29 +66,23 @@ export default function CheckoutPage() {
   // Dynamic city resolution
   const finalCity = isCustomCity ? form.customCity : form.city;
 
-  // Shipping calculation
-  const shipping = estimateShipping(subtotal, finalCity);
-  const total = subtotal + shipping;
+  // Shipping is confirmed by team on WhatsApp/phone based on distance & area
+  const shipping = 0;
+  const total = subtotal;
 
-  // 1. Auth check effect
+  // 1. Prefill user data effect (logged-in users only; guests fill the form manually)
   useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
-      router.replace("/auth/login?redirect=/checkout");
-    }
-  }, [authLoading, isAuthenticated, router]);
-
-  // 2. Prefill user data effect
-  useEffect(() => {
-    if (user?.name) setForm((f) => ({ ...f, fullName: user.name }));
-    if (user?.phone) setForm((f) => ({ ...f, phone: user.phone }));
+    if (user?.name) setForm((f) => ({ ...f, fullName: f.fullName || user.name }));
+    if (user?.email) setForm((f) => ({ ...f, email: f.email || user.email }));
+    if (user?.phone) setForm((f) => ({ ...f, phone: f.phone || user.phone }));
   }, [user]);
 
-  // 3. Cart check effect
+  // 2. Cart check effect (guest and logged-in alike)
   useEffect(() => {
-    if (hydrated && isAuthenticated && items.length === 0 && !orderPlaced) {
+    if (hydrated && items.length === 0 && !orderPlaced) {
       router.replace("/cart");
     }
-  }, [hydrated, isAuthenticated, items.length, router, orderPlaced]);
+  }, [hydrated, items.length, router, orderPlaced]);
 
   // Full-Page Skeleton Loader
   if (authLoading || !hydrated) {
@@ -82,9 +96,8 @@ export default function CheckoutPage() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="h-11 rounded-lg bg-[var(--color-surface-hover)]" />
                 <div className="h-11 rounded-lg bg-[var(--color-surface-hover)]" />
-                <div className="sm:col-span-2 h-11 rounded-lg bg-[var(--color-surface-hover)]" />
-                <div className="sm:col-span-2 h-11 rounded-lg bg-[var(--color-surface-hover)]" />
-                <div className="sm:col-span-2 h-11 rounded-lg bg-[var(--color-surface-hover)]" />
+                <div className="h-11 rounded-lg bg-[var(--color-surface-hover)]" />
+                <div className="h-11 rounded-lg bg-[var(--color-surface-hover)]" />
                 <div className="h-11 rounded-lg bg-[var(--color-surface-hover)]" />
                 <div className="h-11 rounded-lg bg-[var(--color-surface-hover)]" />
               </div>
@@ -111,8 +124,6 @@ export default function CheckoutPage() {
     );
   }
 
-  if (!isAuthenticated) return null;
-
   // Form Handlers
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -138,6 +149,7 @@ export default function CheckoutPage() {
 
     const required = [
       "fullName",
+      "email",
       "phone",
       "whatsapp",
       "buildingInfo",
@@ -146,20 +158,28 @@ export default function CheckoutPage() {
       "postalCode",
     ];
     for (const key of required) {
-      if (!form[key]?.trim()) {
+      if (!String(form[key] ?? "").trim()) {
         setError("Please fill in all required address fields");
         return;
       }
     }
 
-    if (!finalCity?.trim()) {
+    if (!String(finalCity ?? "").trim()) {
       setError("Please specify your city");
+      return;
+    }
+
+    const email = String(form.email).trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) {
+      setError("Please enter a valid email address");
       return;
     }
 
     setSubmitting(true);
     try {
       const payload = {
+        email,
+        guestId: isAuthenticated ? undefined : getGuestId(),
         items: items.map((i) => {
           const productId = i.productId || i._id || i.id || i.product;
 
@@ -177,25 +197,30 @@ export default function CheckoutPage() {
           };
         }),
         shippingAddress: {
-          fullName: form.fullName,
-          phone: form.phone,
-          addressLine1: `${form.buildingInfo}, ${form.addressLine1}`,
-          addressLine2: form.whatsapp ? `WhatsApp: ${form.whatsapp}` : "",
+          fullName: String(form.fullName).trim(),
+          phone: String(form.phone).trim(),
+          addressLine1: `${String(form.buildingInfo).trim()}, ${String(form.addressLine1).trim()}`,
+          addressLine2: form.whatsapp ? `WhatsApp: ${String(form.whatsapp).trim()}` : "",
           city: finalCity || form.city,
           state: form.state,
-          postalCode: form.postalCode,
+          postalCode: String(form.postalCode).trim(),
           country: "Pakistan",
         },
         paymentMethod: "cash on delivery",
         subtotal: Number(subtotal),
         shipping: Number(shipping),
+        shippingNote: "Confirmed via WhatsApp/Phone based on area & distance",
         discount: 0,
       };
 
-      const res = await createOrder(payload, token);
+      const res = await createOrder(payload, token || undefined);
+      const created = res?.data || res?.order || res || {};
+      const orderId = created._id || created.id || "";
       setOrderPlaced(true);
       clearCart();
-      router.push(`/account/orders`);
+      router.push(
+        `/order-success?id=${encodeURIComponent(orderId)}&email=${encodeURIComponent(email)}`
+      );
     } catch (err) {
       console.error(err);
       setError(err.message || "Failed to place order. Please try again.");
@@ -204,15 +229,20 @@ export default function CheckoutPage() {
     }
   };
 
+  const inputClass =
+    "w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none";
+
+  const numberInputClass = `${inputClass} [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`;
+
   return (
-    <div className="container mx-auto px-3 sm:px-5 xl:px-10 py-6 md:py-11.5 overflow-x-hidden">
-      <h1 className="text-2xl sm:text-3xl font-bold text-[var(--color-content-main,#0B0B0B)] mb-5 sm:mb-6.5">Checkout</h1>
-      
+    <div className="container mx-auto px-3 sm:px-5 xl:px-10 py-6 md:py-11.5 md:pt-6 overflow-x-hidden">
+      <h1 className="text-2xl sm:text-3xl font-bold text-[var(--color-content-main,#0B0B0B)] mb-5 sm:mb-6.5">
+        Checkout
+      </h1>
+
       <form onSubmit={handleSubmit} className="grid gap-6 lg:gap-10 lg:grid-cols-3 items-start">
-        
         {/* Left Column: Form Section */}
         <div className="lg:col-span-2 space-y-6">
-          
           {/* Shipping Address Box */}
           <div className="rounded-xl border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-card,#FFFFFF)] p-4 sm:p-6 shadow-xs">
             <h2 className="text-base sm:text-lg font-semibold text-[var(--color-content-main,#0B0B0B)] mb-3.5">
@@ -226,10 +256,12 @@ export default function CheckoutPage() {
             )}
 
             <div className="grid gap-4 sm:grid-cols-2">
-              
               {/* Full Name */}
               <div>
-                <label htmlFor="fullName" className="block text-xs sm:text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
+                <label
+                  htmlFor="fullName"
+                  className="block text-xs sm:text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5"
+                >
                   Full Name <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
                 </label>
                 <input
@@ -239,46 +271,79 @@ export default function CheckoutPage() {
                   onChange={handleChange}
                   placeholder="Enter full name"
                   required
-                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
+                  className={inputClass}
+                />
+              </div>
+
+              {/* Email */}
+              <div>
+                <label
+                  htmlFor="email"
+                  className="block text-xs sm:text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5"
+                >
+                  Email <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  placeholder="Enter email address"
+                  required
+                  autoComplete="email"
+                  className={inputClass}
                 />
               </div>
 
               {/* Phone */}
               <div>
-                <label htmlFor="phone" className="block text-xs sm:text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
+                <label
+                  htmlFor="phone"
+                  className="block text-xs sm:text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5"
+                >
                   Phone <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
                 </label>
                 <input
                   id="phone"
                   name="phone"
+                  type="number"
                   value={form.phone}
                   onChange={handleChange}
-                  placeholder="Enter phone number"
+                  placeholder="Phone for order confirmation"
                   required
-                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
+                  className={numberInputClass}
                 />
               </div>
 
               {/* WhatsApp Number */}
-              <div className="sm:col-span-2">
-                <label htmlFor="whatsapp" className="block text-xs sm:text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
+              <div>
+                <label
+                  htmlFor="whatsapp"
+                  className="block text-xs sm:text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5"
+                >
                   WhatsApp Number <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
                 </label>
                 <input
                   id="whatsapp"
                   name="whatsapp"
+                  type="number"
                   value={form.whatsapp}
                   onChange={handleChange}
                   placeholder="Enter WhatsApp number"
                   required
-                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
+                  className={numberInputClass}
                 />
               </div>
 
               {/* Building / House No / Floor / Street */}
-              <div className="sm:col-span-2">
-                <label htmlFor="buildingInfo" className="block text-xs sm:text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
-                  Building / House No / Floor / Street <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
+              <div>
+                <label
+                  htmlFor="buildingInfo"
+                  className="block text-xs sm:text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5"
+                >
+                  Building / House / Floor / Street{" "}
+                  <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
                 </label>
                 <input
                   id="buildingInfo"
@@ -287,13 +352,16 @@ export default function CheckoutPage() {
                   onChange={handleChange}
                   placeholder="Please enter"
                   required
-                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
+                  className={inputClass}
                 />
               </div>
 
               {/* Address */}
-              <div className="sm:col-span-2">
-                <label htmlFor="addressLine1" className="block text-xs sm:text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
+              <div>
+                <label
+                  htmlFor="addressLine1"
+                  className="block text-xs sm:text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5"
+                >
                   Address <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
                 </label>
                 <input
@@ -301,15 +369,18 @@ export default function CheckoutPage() {
                   name="addressLine1"
                   value={form.addressLine1}
                   onChange={handleChange}
-                  placeholder="For Example: House# 123, Street# 123, ABC Road"
+                  placeholder="House# 123, Street# 123, ABC Road"
                   required
-                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
+                  className={inputClass}
                 />
               </div>
 
               {/* Province */}
               <div>
-                <label htmlFor="state" className="block text-xs sm:text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
+                <label
+                  htmlFor="state"
+                  className="block text-xs sm:text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5"
+                >
                   Province <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
                 </label>
                 <select
@@ -318,7 +389,7 @@ export default function CheckoutPage() {
                   value={form.state}
                   onChange={handleStateChange}
                   required
-                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--color-content-main,#0B0B0B)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
+                  className={inputClass}
                 >
                   {Object.keys(PROVINCE_CITIES).map((province) => (
                     <option key={province} value={province}>
@@ -330,7 +401,10 @@ export default function CheckoutPage() {
 
               {/* City */}
               <div>
-                <label htmlFor="city" className="block text-xs sm:text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
+                <label
+                  htmlFor="city"
+                  className="block text-xs sm:text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5"
+                >
                   City <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
                 </label>
                 <input
@@ -341,23 +415,27 @@ export default function CheckoutPage() {
                   onChange={handleChange}
                   placeholder="Enter your city name"
                   required
-                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
+                  className={inputClass}
                 />
               </div>
 
               {/* Postal Code */}
               <div>
-                <label htmlFor="postalCode" className="block text-xs sm:text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5">
+                <label
+                  htmlFor="postalCode"
+                  className="block text-xs sm:text-sm font-medium text-[var(--color-content-sub,#5F5F5F)] mb-1.5"
+                >
                   Postal Code <span className="text-[var(--color-accent-danger,#D94A4A)]">*</span>
                 </label>
                 <input
                   id="postalCode"
                   name="postalCode"
+                  type="number"
                   value={form.postalCode}
                   onChange={handleChange}
                   placeholder="Enter postal code"
                   required
-                  className="w-full rounded-lg border border-[var(--color-surface-hover,#EBE7DD)] bg-[var(--color-surface-base,#F5F3EE)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--color-content-main,#0B0B0B)] placeholder:text-[var(--color-content-muted,#A6A6A6)] focus:border-[var(--color-brand-primary,#D4AF37)] focus:outline-none"
+                  className={numberInputClass}
                 />
               </div>
 
@@ -376,8 +454,8 @@ export default function CheckoutPage() {
             </div>
 
             <p className="mt-3 text-[11px] sm:text-xs text-[var(--color-content-muted,#A6A6A6)] leading-relaxed">
-              One delivery address per order. Dispatched from Orangi Town, Sector 8, Karachi. 
-              Shipping within Pakistan only (Cash on Delivery).
+              One delivery address per order. Dispatched from Karachi. Shipping charges are
+              confirmed via WhatsApp or phone call based on your area and distance.
             </p>
           </div>
 
@@ -391,8 +469,12 @@ export default function CheckoutPage() {
                 Rs
               </span>
               <div>
-                <p className="text-xs sm:text-sm font-medium text-[var(--color-content-main,#0B0B0B)]">Cash on Delivery</p>
-                <p className="text-[11px] sm:text-xs text-[var(--color-content-muted,#A6A6A6)]">Pay when your order arrives</p>
+                <p className="text-xs sm:text-sm font-medium text-[var(--color-content-main,#0B0B0B)]">
+                  Cash on Delivery
+                </p>
+                <p className="text-[11px] sm:text-xs text-[var(--color-content-muted,#A6A6A6)]">
+                  Pay when your order arrives
+                </p>
               </div>
             </div>
           </div>
@@ -403,21 +485,23 @@ export default function CheckoutPage() {
           <h2 className="text-base sm:text-lg font-semibold text-[var(--color-content-main,#0B0B0B)] mb-4">
             Order Summary
           </h2>
-          
+
           <ul className="space-y-2 mb-4 text-xs sm:text-sm max-h-48 overflow-y-auto pr-1">
             {items.map((i) => (
-              <li key={i.productId} className="flex justify-between text-[var(--color-content-sub,#5F5F5F)]">
+              <li
+                key={i.productId}
+                className="flex justify-between text-[var(--color-content-sub,#5F5F5F)]"
+              >
                 <span className="truncate max-w-[65%]">
                   {i.name} × {i.quantity}
                 </span>
                 <span>
                   {formatPrice(
-                    ((i.discountPrice != null &&
+                    (i.discountPrice != null &&
                     Number(i.discountPrice) > 0 &&
                     Number(i.discountPrice) < Number(i.price)
                       ? i.discountPrice
-                      : i.price) *
-                      i.quantity)
+                      : i.price) * i.quantity
                   )}
                 </span>
               </li>
@@ -431,23 +515,26 @@ export default function CheckoutPage() {
             </div>
             <div className="flex justify-between text-[var(--color-content-sub,#5F5F5F)]">
               <span>Shipping</span>
-              <span>{shipping === 0 ? "Free" : formatPrice(shipping)}</span>
+              <span className="text-right">Via WhatsApp / Phone</span>
             </div>
             <div className="flex justify-between font-semibold text-[var(--color-content-main,#0B0B0B)] text-sm sm:text-base pt-2 border-t border-[var(--color-surface-hover,#EBE7DD)]">
               <span>Estimated Total</span>
-              <span>{formatPrice(total)}</span>
+              <span>{formatPrice(total)} + shipping</span>
             </div>
           </div>
 
           <p className="mt-2 text-[11px] sm:text-xs text-[var(--color-content-muted,#A6A6A6)]">
-            Final totals calculated securely by the server.
+            Our team will contact you on WhatsApp or phone to confirm delivery charges by distance.
           </p>
 
-          <Button type="submit" loading={submitting} className="w-full mt-5 h-11 text-xs sm:text-sm font-bold">
+          <Button
+            type="submit"
+            loading={submitting}
+            className="w-full mt-5 h-11 text-xs sm:text-sm font-bold"
+          >
             Place Order
           </Button>
         </div>
-
       </form>
     </div>
   );

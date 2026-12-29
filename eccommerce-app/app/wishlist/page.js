@@ -1,9 +1,5 @@
-
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/contexts/AuthContext";
 import { useWishlist } from "@/contexts/WishlistContext";
 import ProductCard from "@/components/ProductCard";
 
@@ -36,19 +32,7 @@ function ProductCardSkeleton() {
 }
 
 export default function WishlistPage() {
-  const { isAuthenticated, loading: authLoading } = useAuth();
   const { items, loading } = useWishlist();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
-      router.replace("/auth/login?redirect=/wishlist");
-    }
-  }, [authLoading, isAuthenticated, router]);
-
-  if (!isAuthenticated && !authLoading) return null;
-
-  const isDataLoading = authLoading || loading;
 
   // Normalize items – API may return product objects or IDs
   const products = items
@@ -61,7 +45,7 @@ export default function WishlistPage() {
         Wishlist
       </h1>
 
-      {isDataLoading ? (
+      {loading ? (
         /* Skeleton Grid */
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
           {Array.from({ length: 4 }).map((_, index) => (

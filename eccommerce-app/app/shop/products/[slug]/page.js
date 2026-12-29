@@ -158,13 +158,9 @@ export default function ProductDetailPage() {
   };
 
   const handleWish = async () => {
-    if (!isAuthenticated) {
-      router.push("/auth/login?redirect=/shop/products/" + slug);
-      return;
-    }
     setWishLoading(true);
     try {
-      await toggle(product._id);
+      await toggle(product);
     } catch {
       /* */
     } finally {

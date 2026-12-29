@@ -14,7 +14,14 @@ import {
   getWishlist,
   addToWishlist,
   removeFromWishlist,
+  syncWishlist,
 } from "../controllers/wishlistController.js";
+import {
+  getCart,
+  saveCart,
+  syncCart,
+  syncAll,
+} from "../controllers/cartController.js";
 import { createProductReview } from "../controllers/productController.js";
 
 const router = express.Router();
@@ -28,8 +35,17 @@ router.get("/spotlight", getSpotlightProduct);
 
 // Wishlist (auth required)
 router.get("/wishlist", protect, getWishlist);
+router.post("/wishlist/sync", protect, syncWishlist);
 router.post("/wishlist/:productId", protect, addToWishlist);
 router.delete("/wishlist/:productId", protect, removeFromWishlist);
+
+// Cart (auth required)
+router.get("/cart", protect, getCart);
+router.put("/cart", protect, saveCart);
+router.post("/cart/sync", protect, syncCart);
+
+// Unified sync: merges guest cart + wishlist into the logged-in account
+router.post("/sync", protect, syncAll);
 
 router.route('/:id/reviews').post(protect, createProductReview);
 

@@ -101,7 +101,7 @@ export default function Orders() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by customer name/email…"
+            placeholder="Search by customer name/email/phone or order ID…"
             className="input-field pl-9"
           />
         </div>
@@ -151,8 +151,11 @@ export default function Orders() {
                     <tr key={order._id} className="border-b last:border-0 hover:bg-panel-hover" style={{ borderColor: "var(--color-surface-border)" }}>
                       <td className="px-4 py-3 font-mono text-xs text-body">#{order._id.slice(-8)}</td>
                       <td className="px-4 py-3">
-                        <p className="text-body">{order.user?.name || "Guest"}</p>
-                        <p className="text-xs text-muted">{order.user?.email}</p>
+                        <div className="flex items-center gap-2">
+                          <p className="text-body">{order.user?.name || order.shippingAddress?.fullName || "Guest"}</p>
+                          {!order.user && <Badge status="Guest" />}
+                        </div>
+                        <p className="text-xs text-muted">{order.user?.email || order.email || "—"}</p>
                       </td>
                       <td className="px-4 py-3 text-body">{order.items?.length} item{order.items?.length !== 1 ? "s" : ""}</td>
                       <td className="px-4 py-3 font-medium text-heading">{currency(order.total)}</td>
@@ -189,10 +192,24 @@ export default function Orders() {
           <div className="space-y-5 text-sm">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <p className="mb-1 text-xs font-semibold uppercase text-muted">Customer</p>
-                <p className="text-body">{selectedOrder.user?.name}</p>
-                <p className="text-xs text-muted">{selectedOrder.user?.email}</p>
-                {selectedOrder.user?.phone && <p className="text-xs text-muted">{selectedOrder.user.phone}</p>}
+                <div className="mb-1 flex items-center gap-2">
+                  <p className="text-xs font-semibold uppercase text-muted">Customer</p>
+                  {!selectedOrder.user && <Badge status="Guest" />}
+                </div>
+                <p className="text-body">
+                  {selectedOrder.user?.name || selectedOrder.shippingAddress?.fullName || "Guest"}
+                </p>
+                <p className="text-xs text-muted">
+                  {selectedOrder.user?.email || selectedOrder.email || "—"}
+                </p>
+                {(selectedOrder.user?.phone || selectedOrder.shippingAddress?.phone) && (
+                  <p className="text-xs text-muted">
+                    {selectedOrder.user?.phone || selectedOrder.shippingAddress?.phone}
+                  </p>
+                )}
+                {!selectedOrder.user && selectedOrder.guestId && (
+                  <p className="text-xs text-muted break-all">Guest ID: {selectedOrder.guestId}</p>
+                )}
               </div>
               <div>
                 <p className="mb-1 text-xs font-semibold uppercase text-muted">Shipping Address</p>

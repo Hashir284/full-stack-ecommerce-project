@@ -4,7 +4,7 @@ import User from "../models/User.js";
 import Product from "../models/Product.js";
 import { success, failure } from "../utils/apiResponse.js";
 import asyncHandler from "../utils/asyncHandler.js";
-import { isObjectId, isNonEmptyString } from "../utils/validate.js";
+import { isObjectId, isNonEmptyString, isEmail } from "../utils/validate.js";
 
 const VALID_ORDER_STATUSES = ["Pending", "Processing", "Shipped", "Delivered", "Cancelled"];
 const VALID_PAYMENT_STATUSES = ["Pending", "Paid", "Failed", "Refunded"];
@@ -40,6 +40,14 @@ export const createOrder = asyncHandler(async (req, res) => {
   if (!shippingAddress || typeof shippingAddress !== "object") {
     return failure(res, 400, "Shipping address is required");
   }
+
+  const rawEmail = req.body.email ?? req.user?.email;
+  if (!isEmail(rawEmail)) {
+    return failure(res, 400, "Valid email is required");
+  }
+  const customerEmail = String(rawEmail).toLowerCase().trim();
+  const guestId =
+    typeof req.body.guestId === "string" ? req.body.guestId.trim().slice(0, 100) : "";
 
   const { fullName, addressLine1, city, country } = shippingAddress;
   if (!isNonEmptyString(fullName, 1, 120)) {
@@ -127,7 +135,10 @@ export const createOrder = asyncHandler(async (req, res) => {
     const [order] = await Order.create(
       [
         {
-          user: req.user._id,
+          user: req.user?._id || null,
+          email: customerEmail,
+          guestId,
+          isGuest: !req.user,
           items: orderItems,
           shippingAddress: {
             fullName: fullName.trim(),
@@ -172,7 +183,8 @@ export const updateMyOrder = asyncHandler(async (req, res) => {
   const order = await Order.findById(req.params.id);
   if (!order) return failure(res, 404, "Order not found");
 
-  if (order.user.toString() !== req.user._id.toString() && req.user.role !== "admin") {
+  const isOwner = order.user && order.user.toString() === req.user._id.toString();
+  if (!isOwner && req.user.role !== "admin") {
     return failure(res, 403, "You are not authorized to edit this order");
   }
 
@@ -212,7 +224,8 @@ export const deleteOrder = asyncHandler(async (req, res) => {
   const order = await Order.findById(req.params.id);
   if (!order) return failure(res, 404, "Order not found");
 
-  if (order.user.toString() !== req.user._id.toString() && req.user.role !== "admin") {
+  const isOwner = order.user && order.user.toString() === req.user._id.toString();
+  if (!isOwner && req.user.role !== "admin") {
     return failure(res, 403, "You do not have permission to delete this order");
   }
 
@@ -261,7 +274,11 @@ export const getOrders = asyncHandler(async (req, res) => {
 
   if (search && String(search).trim()) {
     const q = String(search).trim();
-    const orConditions = [];
+    const orConditions = [
+      { email: { $regex: q, $options: "i" } },
+      { "shippingAddress.fullName": { $regex: q, $options: "i" } },
+      { "shippingAddress.phone": { $regex: q, $options: "i" } },
+    ];
     if (isObjectId(q)) orConditions.push({ _id: q });
 
     const matchingUsers = await User.find({
@@ -307,8 +324,13 @@ export const getOrder = asyncHandler(async (req, res) => {
 
   if (!order) return failure(res, 404, "Order not found");
 
-  const ownerId = order.user?._id?.toString() || order.user?.toString();
-  if (ownerId !== req.user._id.toString() && req.user.role !== "admin") {
+  const ownerId = order.user?._id?.toString() || order.user?.toString() || null;
+  const isOwner = !!ownerId && !!req.user && ownerId === req.user._id.toString();
+  const isAdmin = req.user?.role === "admin";
+  const lookupEmail = String(req.query.email || "").toLowerCase().trim();
+  const isEmailMatch =
+    !!order.email && !!lookupEmail && order.email.toLowerCase() === lookupEmail;
+  if (!isOwner && !isAdmin && !isEmailMatch) {
     return failure(res, 403, "Not authorized to view this order");
   }
 

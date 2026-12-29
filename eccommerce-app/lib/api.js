@@ -135,6 +135,43 @@ export async function removeFromWishlist(productId, token) {
   });
 }
 
+export async function syncWishlist(productIds, token) {
+  return request("/shop/wishlist/sync", {
+    method: "POST",
+    body: JSON.stringify({ productIds }),
+    token,
+  });
+}
+
+// ─── Cart ───────────────────────────────────────────────
+export async function getCart(token) {
+  return request("/shop/cart", { token });
+}
+
+export async function saveCart(items, token) {
+  return request("/shop/cart", {
+    method: "PUT",
+    body: JSON.stringify({ items }),
+    token,
+  });
+}
+
+export async function syncCart(items, token) {
+  return request("/shop/cart/sync", {
+    method: "POST",
+    body: JSON.stringify({ items }),
+    token,
+  });
+}
+
+export async function syncUserData(payload, token) {
+  return request("/shop/sync", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    token,
+  });
+}
+
 // ─── Orders ─────────────────────────────────────────────
 export async function createOrder(payload, token) {
   return request("/orders", {
@@ -148,8 +185,9 @@ export async function getOrders(token) {
   return request("/orders/my-orders", { token });
 }
 
-export async function getOrder(id, token) {
-  return request(`/orders/${id}`, { token });
+export async function getOrder(id, token, email) {
+  const qs = email ? `?email=${encodeURIComponent(email)}` : "";
+  return request(`/orders/${id}${qs}`, { token });
 }
 
 export async function cancelOrder(id, token) {

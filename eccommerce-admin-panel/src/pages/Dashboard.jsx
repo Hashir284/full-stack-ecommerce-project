@@ -145,8 +145,15 @@ export default function Dashboard() {
               {stats.recentOrders.map((order) => (
                 <div key={order._id} className="flex items-center justify-between px-5 py-3.5" style={{ borderColor: "var(--color-surface-border)" }}>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-heading">{order.user?.name || "Guest"}</p>
-                    <p className="truncate text-xs text-muted">#{order._id.slice(-8)}</p>
+                    <div className="flex items-center gap-2">
+                      <p className="truncate text-sm font-medium text-heading">
+                        {order.user?.name || order.shippingAddress?.fullName || "Guest"}
+                      </p>
+                      {!order.user && <Badge status="Guest" />}
+                    </div>
+                    <p className="truncate text-xs text-muted">
+                      {order.user?.email || order.email || "—"} · #{order._id.slice(-8)}
+                    </p>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-medium text-heading">{currency(order.total)}</span>

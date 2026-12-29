@@ -4,16 +4,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/contexts/CartContext";
 import { useWishlist } from "@/contexts/WishlistContext";
-import { useAuth } from "@/contexts/AuthContext";
 import { formatPrice, getDiscountPercent, getProductSlug, getImageUrl, hasProductDiscount } from "@/lib/utils";
-import { useRouter } from "next/navigation";
 import ProductImage from "./ProductImage";
 
 export default function ProductCard({ product }) {
   const { addItem } = useCart();
   const { isInWishlist, toggle } = useWishlist();
-  const { isAuthenticated } = useAuth();
-  const router = useRouter();
   const [wishLoading, setWishLoading] = useState(false);
   const [added, setAdded] = useState(false);
 
@@ -40,13 +36,9 @@ export default function ProductCard({ product }) {
   const handleWishlist = async (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!isAuthenticated) {
-      router.push("/auth/login?redirect=/wishlist");
-      return;
-    }
     setWishLoading(true);
     try {
-      await toggle(product._id);
+      await toggle(product);
     } catch {
       /* Handled silently */
     } finally {
