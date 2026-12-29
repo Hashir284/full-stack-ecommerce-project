@@ -37,6 +37,8 @@ export const protect = asyncHandler(async (req, res, next) => {
   }
 });
 
+// Restricts a route to specific roles, e.g. authorize("admin")
+// Yaad rakho: Pehla function apni custom value (roles) leta hai; doosra Express middleware hota hai, jise Express khud req, res, next deta hai.
 export const authorize = (...roles) => (req, res, next) => {
   if (!req.user || !roles.includes(req.user.role)) {
     return failure(res, 403, "You do not have permission to perform this action");
