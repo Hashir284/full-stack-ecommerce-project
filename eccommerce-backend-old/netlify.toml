@@ -1,0 +1,21 @@
+[build]
+  command = "npm install"
+  publish = ""
+
+# These variables hold non-sensitive values (store name, runtime mode, port,
+# public SMTP hostname) that legitimately appear in source code.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "FROM_NAME,NODE_ENV,PORT,SMTP_HOST"
+
+[functions]
+  directory = "netlify/functions"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/.netlify/functions/api"
+  status = 200
