@@ -44,6 +44,15 @@ const writeLocalWishlist = (items) => {
   }
 };
 
+const clearLocalWishlist = () => {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(WISHLIST_KEY);
+  } catch {
+    /* ignore */
+  }
+};
+
 const getId = (item) => {
   if (!item) return null;
   if (typeof item === "string") return item;
@@ -78,13 +87,12 @@ export function WishlistProvider({ children }) {
       const data = res.data ?? res.wishlist ?? [];
       const list = normalizeList(data);
       setItems(list);
-      writeLocalWishlist(list);
     } catch (err) {
       if (err?.status === 401 || err?.status === 403) clearAuth();
     }
   }, [token, clearAuth]);
 
-  // On login: merge guest wishlist into DB wishlist, then replace local cache with merged result
+  // On login: merge guest wishlist into DB wishlist, then remove localStorage wishlist
   useEffect(() => {
     if (!hydrated || authLoading) return;
 
@@ -102,7 +110,7 @@ export function WishlistProvider({ children }) {
           if (cancelled) return;
           wasAuthRef.current = true;
           setItems(merged);
-          writeLocalWishlist(merged);
+          clearLocalWishlist();
         } catch (err) {
           if (cancelled) return;
           syncedTokenRef.current = null;
@@ -125,7 +133,7 @@ export function WishlistProvider({ children }) {
       wasAuthRef.current = false;
       syncedTokenRef.current = null;
       setItems([]);
-      writeLocalWishlist([]);
+      clearLocalWishlist();
     }
     return undefined;
   }, [hydrated, authLoading, isAuthenticated, token, clearAuth]);

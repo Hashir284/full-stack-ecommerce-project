@@ -60,6 +60,9 @@ export default function OrderDetailPage() {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // Guests can open an order with ?email=<order email> (from order list or track form).
+  const [emailParam, setEmailParam] = useState("");
+  const [searchReady, setSearchReady] = useState(false);
 
   // Modals State
   const [isCancelModalOpen, setIsCancelModalOpen] = useState(false);
@@ -71,15 +74,29 @@ export default function OrderDetailPage() {
   const previewModalRef = useRef(null);
 
   useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
+    try {
+      const e = new URLSearchParams(window.location.search).get("email") || "";
+      setEmailParam(e.trim().toLowerCase());
+    } catch {
+      setEmailParam("");
+    }
+    setSearchReady(true);
+  }, [id]);
+
+  useEffect(() => {
+    if (!searchReady || authLoading) return;
+    // Logged-in users see their orders as before. Guests need an email to view.
+    if (!isAuthenticated && !emailParam) {
       router.replace(`/auth/login?redirect=/account/orders/${id}`);
     }
-  }, [authLoading, isAuthenticated, router, id]);
+  }, [searchReady, authLoading, isAuthenticated, emailParam, router, id]);
 
   const fetchOrderDetail = () => {
-    if (!token || !id) return;
+    if (!id) return;
+    if (!token && !emailParam) return;
     setLoading(true);
-    getOrder(id, token)
+    setError(null);
+    getOrder(id, token || undefined, emailParam || undefined)
       .then((res) => {
         const orderData = res.data || res.order || res;
         setOrder(orderData);
@@ -89,10 +106,12 @@ export default function OrderDetailPage() {
   };
 
   useEffect(() => {
+    if (!searchReady || authLoading) return;
     fetchOrderDetail();
-  }, [token, id]);
+  }, [searchReady, authLoading, token, id, emailParam]);
 
   const canCancelOrder = (createdAt, status) => {
+    if (!isAuthenticated || !token) return false;
     if (!createdAt) return false;
     const isUnder24Hours = (Date.now() - new Date(createdAt).getTime()) / (1000 * 60 * 60) <= 24;
     const isAllowedStatus = !["Shipped", "Delivered", "Cancelled"].includes(status);
@@ -112,7 +131,7 @@ export default function OrderDetailPage() {
     }
   };
 
-  if (authLoading || loading) {
+  if (!searchReady || authLoading || loading) {
     return <OrderDetailSkeleton />;
   }
 
@@ -247,6 +266,7 @@ export default function OrderDetailPage() {
 
           <p className="text-xs sm:text-sm leading-relaxed text-[var(--color-content-main)]">
             {addr.fullName} <br />
+            {order.email && <>{order.email} <br /></>}
             {addr.phone && <>{addr.phone} <br /></>}
             {addr.addressLine1} {addr.addressLine2} <br />
             {addr.city}, {addr.state} {addr.postalCode} <br />

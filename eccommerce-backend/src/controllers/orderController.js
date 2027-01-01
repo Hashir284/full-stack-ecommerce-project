@@ -178,6 +178,56 @@ export const getMyOrders = asyncHandler(async (req, res) => {
   return success(res, 200, "User orders fetched successfully", orders);
 });
 
+// GET /api/orders/guest?guestId=...  OR  ?orderId=...&email=...
+// Safe guest order lookup. Orders that belong to a registered user are never
+// returned through guestId (they require login or matching orderId + email).
+export const getGuestOrders = asyncHandler(async (req, res) => {
+  const guestId =
+    typeof req.query.guestId === "string" ? req.query.guestId.trim().slice(0, 100) : "";
+  const orderId = typeof req.query.orderId === "string" ? req.query.orderId.trim() : "";
+  const email = typeof req.query.email === "string" ? req.query.email.trim().toLowerCase() : "";
+
+  if (guestId) {
+    const orders = await Order.find({ guestId, user: null })
+      .sort({ createdAt: -1 })
+      .limit(100);
+    return success(res, 200, "Guest orders fetched successfully", orders);
+  }
+
+  if (orderId || email) {
+    if (!isObjectId(orderId)) {
+      return failure(res, 400, "Valid order ID is required");
+    }
+    if (!isEmail(email)) {
+      return failure(res, 400, "Valid email is required");
+    }
+    const order = await Order.findOne({ _id: orderId, email });
+    if (!order) {
+      return failure(res, 404, "Order not found. Check your Order ID and email.");
+    }
+    return success(res, 200, "Order fetched successfully", [order]);
+  }
+
+  return failure(res, 400, "guestId or orderId and email are required");
+});
+
+// POST /api/orders/claim  (link a guest's orders to their account after login/signup)
+// Attaches all unclaimed guest orders with the same guestId to the logged-in user.
+export const claimGuestOrders = asyncHandler(async (req, res) => {
+  const guestId =
+    typeof req.body?.guestId === "string" ? req.body.guestId.trim().slice(0, 100) : "";
+  if (!guestId) {
+    return failure(res, 400, "guestId is required");
+  }
+  const result = await Order.updateMany(
+    { guestId, user: null },
+    { $set: { user: req.user._id, isGuest: false } }
+  );
+  return success(res, 200, "Guest orders linked to account", {
+    modifiedCount: result.modifiedCount ?? 0,
+  });
+});
+
 // PUT /api/orders/:id  (user edit within 24h)
 export const updateMyOrder = asyncHandler(async (req, res) => {
   const order = await Order.findById(req.params.id);

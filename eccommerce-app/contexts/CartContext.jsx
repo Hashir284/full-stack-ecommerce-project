@@ -29,6 +29,15 @@ const writeLocalCart = (items) => {
   }
 };
 
+const clearLocalCart = () => {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(CART_KEY);
+  } catch {
+    /* ignore */
+  }
+};
+
 export function CartProvider({ children }) {
   const { token, isAuthenticated, loading: authLoading, clearAuth } = useAuth();
   const [items, setItems] = useState([]);
@@ -45,13 +54,13 @@ export function CartProvider({ children }) {
     setHydrated(true);
   }, []);
 
-  // Keep localStorage cache updated at all times (works for guests and logged-in users)
+  // Keep localStorage cache updated only for guests
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || isAuthenticated) return;
     writeLocalCart(items);
-  }, [items, hydrated]);
+  }, [items, hydrated, isAuthenticated]);
 
-  // On login: merge localStorage cart into DB cart, then replace local state/cache with merged result.
+  // On login: merge localStorage cart into DB cart, then remove localStorage cart.
   useEffect(() => {
     if (!hydrated || authLoading) return;
 
@@ -73,7 +82,7 @@ export function CartProvider({ children }) {
           if (cancelled) return;
           wasAuthRef.current = true;
           setItems(merged);
-          writeLocalCart(merged);
+          clearLocalCart();
           setSynced(true);
         } catch (err) {
           if (cancelled) return;
@@ -99,7 +108,7 @@ export function CartProvider({ children }) {
       syncedTokenRef.current = null;
       setSynced(false);
       setItems([]);
-      writeLocalCart([]);
+      clearLocalCart();
     }
     return undefined;
   }, [hydrated, authLoading, isAuthenticated, token, clearAuth]);

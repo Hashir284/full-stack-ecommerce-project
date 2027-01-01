@@ -185,6 +185,24 @@ export async function getOrders(token) {
   return request("/orders/my-orders", { token });
 }
 
+// Guest order lookup: pass { guestId } OR { orderId, email }
+export async function getGuestOrders({ guestId, orderId, email } = {}) {
+  const query = new URLSearchParams();
+  if (guestId) query.set("guestId", guestId);
+  if (orderId) query.set("orderId", orderId);
+  if (email) query.set("email", email);
+  return request(`/orders/guest?${query.toString()}`);
+}
+
+// Link guest orders to the logged-in account (same guestId + account email).
+export async function claimGuestOrders(guestId, token) {
+  return request("/orders/claim", {
+    method: "POST",
+    body: JSON.stringify({ guestId }),
+    token,
+  });
+}
+
 export async function getOrder(id, token, email) {
   const qs = email ? `?email=${encodeURIComponent(email)}` : "";
   return request(`/orders/${id}${qs}`, { token });

@@ -47,6 +47,14 @@ function IconUser({ className = "w-4 h-4" }) {
   );
 }
 
+function IconPackage({ className = "w-4 h-4" }) {
+  return (
+    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+    </svg>
+  );
+}
+
 function IconClose({ className = "w-5 h-5" }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -148,9 +156,12 @@ export default function Header() {
     { name: "Contact", href: "/contact", icon: IconUser },
     { name: "Wishlist", href: "/wishlist", icon: IconHeart, count: wishCount },
     { name: "Cart", href: "/cart", icon: IconCart, count: itemCount },
-    isAuthenticated
-      ? { name: "My Account", href: "/account", icon: IconUser }
-      : { name: "Login / Register", href: "/auth/login", icon: IconUser },
+    ...(isAuthenticated
+      ? [{ name: "My Account", href: "/account", icon: IconUser }]
+      : [
+          { name: "Track Order", href: "/account/orders", icon: IconPackage },
+          { name: "Login / Register", href: "/auth/login", icon: IconUser },
+        ]),
   ];
 
   return (
@@ -228,12 +239,12 @@ export default function Header() {
       <div className="lg:hidden h-[57px]" aria-hidden />
 
       {/* ── DESKTOP HEADER ── */}
-      <div className="hidden lg:block sticky top-0 z-40 px-6 xl:px-8 py-3">
+      <div className="hidden lg:block sticky top-0 z-40 px-4 xl:px-8 py-3">
         <header className="mx-auto max-w-[1400px] rounded-3xl backdrop-blur-2xl transition-all duration-300 shadow-md bg-surface-card/85 border border-surface-border text-content-main relative overflow-hidden">
-          <div className="px-6 xl:px-8 h-20 flex items-center justify-between gap-4">
-            <Logo className="text-2xl" />
+          <div className="px-4 xl:px-8 h-20 flex items-center justify-between gap-3 xl:gap-4">
+            <Logo className="text-xl xl:text-2xl shrink-0" />
 
-            <nav className="flex items-center gap-10 xl:gap-14 text-xs font-bold uppercase tracking-widest text-content-sub">
+            <nav className="flex items-center gap-5 xl:gap-10 2xl:gap-14 text-[11px] xl:text-xs font-bold uppercase tracking-widest text-content-sub">
               {desktopNavLinks.map((link) => (
                 <Link
                   key={link.href}
@@ -247,7 +258,7 @@ export default function Header() {
               ))}
             </nav>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1 xl:gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setSearchOpen((v) => !v)}
@@ -290,7 +301,7 @@ export default function Header() {
               {isAuthenticated ? (
                 <Link
                   href="/account"
-                  className="flex items-center gap-2 text-xs font-black uppercase tracking-wider px-4 py-2.5 rounded-xl border border-surface-border text-content-main hover:border-brand-primary hover:text-brand-primary transition-all ml-2 whitespace-nowrap"
+                  className="flex items-center gap-2 text-[11px] xl:text-xs font-black uppercase tracking-wider px-3 xl:px-4 py-2 xl:py-2.5 rounded-xl border border-surface-border text-content-main hover:border-brand-primary hover:text-brand-primary transition-all ml-1.5 xl:ml-2 whitespace-nowrap"
                 >
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-soft text-brand-primary text-[10px]">
                     {(user?.name || "U").charAt(0).toUpperCase()}
@@ -298,13 +309,28 @@ export default function Header() {
                   <span className="max-w-[90px] truncate">{user?.name || "Account"}</span>
                 </Link>
               ) : (
-                <Link
-                  href="/auth/login"
-                  className="flex items-center gap-2 text-xs font-black uppercase tracking-wider px-4 py-2.5 rounded-xl bg-brand-primary text-surface-base hover:bg-brand-light transition-all shadow-lg ml-2 whitespace-nowrap"
-                >
-                  <IconUser className="w-3.5 h-3.5" />
-                  <span>Sign in</span>
-                </Link>
+                <>
+                  <Link
+                    href="/account/orders"
+                    className={`flex items-center gap-1.5 xl:gap-2 text-[11px] xl:text-xs font-black uppercase tracking-wider px-3 xl:px-4 py-2 xl:py-2.5 rounded-xl border transition-all ml-1.5 xl:ml-2 whitespace-nowrap ${
+                      pathname === "/account/orders" || pathname?.startsWith("/account/orders/")
+                        ? "border-brand-primary text-brand-primary bg-brand-soft"
+                        : "border-surface-border text-content-main hover:border-brand-primary hover:text-brand-primary"
+                    }`}
+                  >
+                    <IconPackage className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      <span className="hidden xl:inline">Track </span>Orders
+                    </span>
+                  </Link>
+                  <Link
+                    href="/auth/login"
+                    className="flex items-center gap-1.5 xl:gap-2 text-[11px] xl:text-xs font-black uppercase tracking-wider px-3 xl:px-4 py-2 xl:py-2.5 rounded-xl bg-brand-primary text-surface-base hover:bg-brand-light transition-all shadow-lg ml-1 whitespace-nowrap"
+                  >
+                    <IconUser className="w-3.5 h-3.5 shrink-0" />
+                    <span>Sign in</span>
+                  </Link>
+                </>
               )}
             </div>
           </div>

@@ -1,5 +1,5 @@
-// import dns from "node:dns";
-// dns.setServers(["1.1.1.1", "8.8.8.8"]);
+import dns from "node:dns";
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 import "dotenv/config";
 import express from "express";
@@ -61,7 +61,7 @@ app.use(notFound);
 app.use(errorHandler);
 
 // Export handler for Netlify
-export const handler = serverless(app);
+// export const handler = serverless(app);
 const PORT = process.env.PORT || 4000;
 
 // Connect DB on serverless execution

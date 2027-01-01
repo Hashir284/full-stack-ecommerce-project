@@ -46,9 +46,18 @@ function SuccessContent() {
       </div>
 
       <div className="flex flex-wrap gap-4 justify-center">
-        {id && isAuthenticated && (
-          <Link href={`/account/orders/${id}`}>
-            <Button variant="primary">View Order</Button>
+        <Link href="/account/orders">
+          <Button variant="primary">View My Orders</Button>
+        </Link>
+        {id && (
+          <Link
+            href={
+              isAuthenticated
+                ? `/account/orders/${id}`
+                : `/account/orders/${id}${email ? `?email=${encodeURIComponent(email)}` : ""}`
+            }
+          >
+            <Button variant="secondary">View Order</Button>
           </Link>
         )}
         <Link href="/shop">

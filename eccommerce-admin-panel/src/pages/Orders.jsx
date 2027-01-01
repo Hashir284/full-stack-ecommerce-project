@@ -214,6 +214,9 @@ export default function Orders() {
               <div>
                 <p className="mb-1 text-xs font-semibold uppercase text-muted">Shipping Address</p>
                 <p className="text-body">{selectedOrder.shippingAddress?.fullName}</p>
+                {selectedOrder.email && (
+                  <p className="text-xs text-muted">Order Email: {selectedOrder.email}</p>
+                )}
                 <p className="text-xs text-muted">
                   {selectedOrder.shippingAddress?.addressLine1}, {selectedOrder.shippingAddress?.city}{" "}
                   {selectedOrder.shippingAddress?.state} {selectedOrder.shippingAddress?.postalCode},{" "}

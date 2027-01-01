@@ -1,12 +1,26 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
-import { login as apiLogin, register as apiRegister, getMe, googleLogin as googleLoginApi } from "@/lib/api";
+import { login as apiLogin, register as apiRegister, getMe, googleLogin as googleLoginApi, claimGuestOrders } from "@/lib/api";
 
 const AuthContext = createContext(null);
 
 const TOKEN_KEY = "mughal_token";
 const USER_KEY = "mughal_user";
+const GUEST_KEY = "mughal_guest_id";
+
+// Link orders placed earlier as a guest (same guestId + account email) to this account.
+// Best-effort: failures never block login.
+async function linkGuestOrders(token) {
+  try {
+    const guestId = localStorage.getItem(GUEST_KEY);
+    if (!guestId) return;
+    await claimGuestOrders(guestId, token);
+    localStorage.removeItem(GUEST_KEY);
+  } catch {
+    /* ignore */
+  }
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -40,6 +54,7 @@ export function AuthProvider({ children }) {
     if (!t) throw new Error(res.message || "Google login failed");
 
     persistAuth(t, u);
+    linkGuestOrders(t);
 
     // Full profile fetch karein agar available ho
     try {
@@ -84,6 +99,7 @@ export function AuthProvider({ children }) {
     const u = res.data?.user || res.user;
     if (!t) throw new Error(res.message || "Login failed");
     persistAuth(t, u);
+    linkGuestOrders(t);
 
     try {
       const me = await getMe(t);
@@ -102,6 +118,7 @@ export function AuthProvider({ children }) {
     const u = res.data?.user || res.user;
     if (!t) throw new Error(res.message || "Registration failed");
     persistAuth(t, u);
+    linkGuestOrders(t);
     return { token: t, user: u };
   };
 

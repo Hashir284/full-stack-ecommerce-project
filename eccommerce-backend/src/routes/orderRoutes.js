@@ -4,6 +4,8 @@ import {
   getOrders,
   getMyOrders,
   getOrder,
+  getGuestOrders,
+  claimGuestOrders,
   updateMyOrder,
   updateOrderStatus,
   deleteOrder,
@@ -18,6 +20,10 @@ const router = express.Router();
 // POST / accepts guest orders (optional auth); email is required on the order.
 router.post("/", optionalAuth, createOrder);
 router.get("/my-orders",protect, getMyOrders);
+// Guest order lookup: ?guestId=... or ?orderId=...&email=...
+router.get("/guest", getGuestOrders);
+// Link guest orders to account after login (matches guestId + account email).
+router.post("/claim", protect, claimGuestOrders);
 // Guests can view their order by passing ?email=<order email>.
 router.get("/:id", optionalAuth, getOrder);
 router.put("/:id",protect, updateMyOrder);
